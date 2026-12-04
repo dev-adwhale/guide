@@ -1144,6 +1144,14 @@ LevelPlay 콘솔에서 설정한 Placement 이름을 지정하면, 해당 Placem
 * 템플릿 스타일은 광고 로드 전에 설정해야 합니다.
 * 스타일을 변경하려면 컴포넌트를 재생성하세요.
 
+**호출 스레드**
+
+* 광고 객체의 메서드는 메인(UI) 스레드에서 호출하는 것을 권장합니다.
+* `loadAdWithTemplate()`, `loadAdWithBinder()`, `destroy()`는 다른 스레드에서 호출해도 SDK가 메인 스레드로 넘겨 처리합니다. 호출은 바로 반환됩니다.
+* 같은 스레드에서 호출한 순서는 그대로 지켜집니다. 예를 들어 `loadAdWithTemplate()` 직후 `destroy()`를 호출하면 광고를 로드하지 않습니다.
+* 로드 결과 콜백(`onNativeAdLoaded`, `onNativeAdFailedToLoad`)은 메인 스레드로 전달됩니다.
+* 설정 메서드(`set`으로 시작하는 메서드)와 `show()`, `pause()`, `resume()`은 호출한 스레드에서 바로 실행됩니다. 다른 스레드에서 호출한다면 `loadAdWithTemplate()`·`destroy()`와의 순서를 앱에서 맞춰 주세요.
+
 **에러 처리**
 
 * &#x20; `NativeAdFailedToLoad` 이벤트에서 적절한 에러 처리를 구현하세요.
