@@ -227,7 +227,7 @@ public void onAdLoaded() // 미디에이션 앱 오프닝 광고요청 성공 �
 ```
 
 ```java
-public void onAdLoadFailed(int statusCode, String message) // 미디에이션 앱 오프닝 광고요청 실패 시
+public void onAdFailedToLoad(int statusCode, String message) // 미디에이션 앱 오프닝 광고요청 실패 시
 ```
 
 <table data-header-hidden><thead><tr><th width="125.484375">파라미터 타입</th><th>파라미터 값</th></tr></thead><tbody><tr><td>파라미터 타입</td><td>파라미터 값</td></tr><tr><td>int</td><td><p><mark style="color:red;"><code>200</code></mark> = 연동 오류(placementUid 오설정 등)</p><p>또는</p><p><mark style="color:red;"><code>300</code></mark> = 광고를 채우지 못함(워터폴 모두 소진)</p></td></tr><tr><td>String</td><td><p><mark style="color:red;"><code>placementUid is required.</code></mark> = 연동 오류 메시지</p><p>또는</p><p><mark style="color:red;"><code>No ad mediation network found.</code></mark> = 광고를 채우지 못함(워터폴 모두 소진). SDK 2.7.10부터 메시지 뒤에 실패한 네트워크별 원인이 붙습니다(예: [admob: timeout 10s] [levelplay: code=509, message=No ads to show]). 결과 판단은 메시지가 아니라 코드(300)로 해 주세요.</p></td></tr></tbody></table>
@@ -237,10 +237,10 @@ public void onAdShowed() // 미디에이션 앱 오프닝 광고표시 후
 ```
 
 ```java
-public void onAdShowFailed(int statusCode, String message) // 미디에이션 앱 오프닝 광고표시 실패 시
+public void onAdFailedToShow(int statusCode, String message) // 미디에이션 앱 오프닝 광고표시 실패 시
 ```
 
-<table data-header-hidden><thead><tr><th width="126.01171875">파라미터 타입</th><th>파라미터 값</th></tr></thead><tbody><tr><td>파라미터 타입</td><td>파라미터 값</td></tr><tr><td>int</td><td><p><mark style="color:red;"><code>200</code></mark> = 아직 로딩 중에 show 호출 시</p><p>또는</p><p><mark style="color:red;"><code>300</code></mark> = 광고를 채우지 못함(워터폴 모두 소진)</p></td></tr><tr><td>String</td><td><p><mark style="color:red;"><code>Ad loading in progress</code></mark> = 아직 로딩 중에 show 호출 시 </p><p>또는</p><p><mark style="color:red;"><code>No vaild ad available</code></mark> = 광고를 채우지 못함(워터폴 모두 소진)</p></td></tr></tbody></table>
+<table data-header-hidden><thead><tr><th width="126.01171875">파라미터 타입</th><th>파라미터 값</th></tr></thead><tbody><tr><td>파라미터 타입</td><td>파라미터 값</td></tr><tr><td>int</td><td><p><mark style="color:red;"><code>200</code></mark> = 아직 로딩 중에 show 호출 시</p><p>또는</p><p><mark style="color:red;"><code>300</code></mark> = 광고를 채우지 못함(워터폴 모두 소진)</p></td></tr><tr><td>String</td><td><p><mark style="color:red;"><code>Ad loading in progress</code></mark> = 아직 로딩 중에 show 호출 시 </p><p>또는</p><p><mark style="color:red;"><code>No valid ad available</code></mark> = 광고를 채우지 못함(워터폴 모두 소진)</p></td></tr></tbody></table>
 
 ```java
 public void onAdDismissed() // 미디에이션 앱 오프닝 광고닫기 시
@@ -288,7 +288,7 @@ fun onAdLoaded() : Unit // 미디에이션 앱 오프닝 광고요청 성공 시
 ```
 
 ```kotlin
-fun onAdLoadFailed(statusCode : Int, message : String) : Unit // 미디에이션 앱 오프닝 광고요청 실패 시
+fun onAdFailedToLoad(statusCode : Int, message : String) : Unit // 미디에이션 앱 오프닝 광고요청 실패 시
 ```
 
 <table data-header-hidden><thead><tr><th width="348">파라미터 타입</th><th>파라미터 값</th></tr></thead><tbody><tr><td>파라미터 타입</td><td>파라미터 값</td></tr><tr><td>int</td><td><p>광고로드 결과 코드</p><p>(<mark style="color:red;">200 또는 300</mark>)</p></td></tr><tr><td>String</td><td><p>광고로드 결과 메시지</p><p>(<mark style="color:red;">"Internal error occurred..." 또는 "Mediation network error occurred..."</mark>)</p></td></tr></tbody></table>
@@ -298,7 +298,7 @@ fun onAdShowed() : Unit // 미디에이션 앱 오프닝 광고표시 후
 ```
 
 ```kotlin
-fun onAdShowFailed(statusCode : Unit, message : String) : Unit // 미디에이션 앱 오프닝 광고표시 실패 시
+fun onAdFailedToShow(statusCode : Int, message : String) : Unit // 미디에이션 앱 오프닝 광고표시 실패 시
 ```
 
 <table data-header-hidden><thead><tr><th width="348">파라미터 타입</th><th>파라미터 값</th></tr></thead><tbody><tr><td>파라미터 타입</td><td>파라미터 값</td></tr><tr><td>int</td><td><p>광고표시 결과 코드</p><p>(<mark style="color:red;">200 또는 300</mark>)</p></td></tr><tr><td>String</td><td><p>광고표시 결과 메시지</p><p>(<mark style="color:red;">"Internal error occurred..." 또는 "Mediation network error occurred..."</mark>)</p></td></tr></tbody></table>
@@ -351,7 +351,7 @@ fun onAdLoaded() : Unit // 미디에이션 앱 오프닝 광고요청 성공 시
 ```
 
 ```kotlin
-fun onAdLoadFailed(statusCode : Int, message : String) : Unit // 미디에이션 앱 오프닝 광고요청 실패 시
+fun onAdFailedToLoad(statusCode : Int, message : String) : Unit // 미디에이션 앱 오프닝 광고요청 실패 시
 ```
 
 <table data-header-hidden><thead><tr><th width="348">파라미터 타입</th><th>파라미터 값</th></tr></thead><tbody><tr><td>파라미터 타입</td><td>파라미터 값</td></tr><tr><td>int</td><td><p>광고로드 결과 코드</p><p>(<mark style="color:red;">200 또는 300</mark>)</p></td></tr><tr><td>String</td><td><p>광고로드 결과 메시지</p><p>(<mark style="color:red;">"Internal error occurred..." 또는 "Mediation network error occurred..."</mark>)</p></td></tr></tbody></table>
@@ -361,7 +361,7 @@ fun onAdShowed() : Unit // 미디에이션 앱 오프닝 광고표시 후
 ```
 
 ```kotlin
-fun onAdShowFailed(statusCode : Unit, message : String) : Unit // 미디에이션 앱 오프닝 광고표시 실패 시
+fun onAdFailedToShow(statusCode : Int, message : String) : Unit // 미디에이션 앱 오프닝 광고표시 실패 시
 ```
 
 <table data-header-hidden><thead><tr><th width="348">파라미터 타입</th><th>파라미터 값</th></tr></thead><tbody><tr><td>파라미터 타입</td><td>파라미터 값</td></tr><tr><td>int</td><td><p>광고표시 결과 코드</p><p>(<mark style="color:red;">200 또는 300</mark>)</p></td></tr><tr><td>String</td><td><p>광고표시 결과 메시지</p><p>(<mark style="color:red;">"Internal error occurred..." 또는 "Mediation network error occurred..."</mark>)</p></td></tr></tbody></table>
@@ -1304,7 +1304,7 @@ fun AppOpenSampleScreen() {
 **광고 표시 조건**
 
 * 앱 콜드 스타트 직후 또는 포어그라운드 복귀 시 등 자연스러운 시점에 노출하는 것을 권장합니다.
-* 중복 표시: 이미 표시 중이거나 로드 중일 때 `showAd(activity)`는 무시될 수 있으므로, 콜백 상태를 활용해 제어하세요.
+* 중복 표시: 로드 중에 `showAd(activity)`를 호출하면 노출되지 않고 `onAdFailedToShow`가 전달됩니다. 이미 표시 중일 때는 다시 호출하지 말고, 콜백 상태를 활용해 제어하세요.
 
 **리스너 정리**
 
@@ -1314,10 +1314,19 @@ fun AppOpenSampleScreen() {
 
 * `onDestroy()`에서 반드시 `destroy()`를 호출하세요.
 
+**호출 스레드**
+
+* 광고 객체의 메서드는 메인(UI) 스레드에서 호출하는 것을 권장합니다.
+* `loadAd()`, `showAd()`, `destroy()`는 다른 스레드에서 호출해도 SDK가 메인 스레드로 넘겨 처리합니다. 호출은 바로 반환됩니다.
+* 같은 스레드에서 호출한 순서는 그대로 지켜집니다. 예를 들어 `loadAd()` 직후 `destroy()`를 호출하면 광고를 로드하지 않습니다.
+* 로드 결과 콜백(`onAdLoaded`, `onAdFailedToLoad`)은 메인 스레드로 전달됩니다.
+* 설정 메서드(`set`으로 시작하는 메서드)와 `clearAd()`는 호출한 스레드에서 바로 실행됩니다. 다른 스레드에서 호출한다면 `loadAd()`·`destroy()`와의 순서를 앱에서 맞춰 주세요.
+
 **에러 처리**
 
-* `onAdFailedToLoad`와 `onAdShowFailed` 이벤트에서 적절한 에러 처리를 구현하세요.
+* `onAdFailedToLoad`와 `onAdFailedToShow` 이벤트에서 적절한 에러 처리를 구현하세요.
 * 에러 코드와 메시지를 로깅하여 문제를 추적할 수 있습니다.
+* `onAdFailedToShow`는 광고가 없을 때(`300`, `No valid ad available`), 화면이 종료 중이거나 광고 네트워크가 광고를 표시하지 못한 경우에 발생합니다. 이때 `onAdShowed`는 오지 않으며, 노출 실패는 노출 1번에 1번만 전달됩니다.
 
 **테스트**
 
