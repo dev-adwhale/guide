@@ -898,7 +898,7 @@ private fun TransitionPopupScreen(
 **광고 표시 조건**
 
 * 화면 전환 직전, 메뉴 이동 직전 등 자연스러운 전환 시점에 노출하는 것을 권장합니다.
-* 중복 표시: 팝업이 떠 있는 동안 같은 광고 객체로 `showAd()`를 다시 호출하지 마세요. 이미 떠 있는 팝업의 닫힘 콜백(`onAdClosed`)이 전달되지 않을 수 있습니다. 닫힘 콜백에서 앱 종료 등을 처리한다면 버튼 연타 등으로 `showAd()`가 두 번 불리지 않게 해 주세요. 로드 중에 호출하면 노출되지 않고 `onAdShowFailed`가 전달됩니다.
+* 중복 표시: 팝업이 떠 있는 동안 같은 광고 객체로 `showAd()`를 다시 호출하지 마세요. 다시 호출하면 떠 있는 팝업은 그대로 둔 채 `onAdShowFailed`(`300`)가 전달되고, 그 팝업을 닫으면 `onAdClosed`도 전달됩니다. 두 콜백에서 모두 화면 이동을 처리한다면 화면 이동이 두 번 일어날 수 있으니, 버튼 연타 등으로 `showAd()`가 두 번 불리지 않게 해 주세요. 로드 중에 호출하면 노출되지 않고 `onAdShowFailed`가 전달됩니다.
 * **FragmentManager**: `showAd(activity, fragmentManager)`에는 팝업을 띄울 FragmentActivity(예: `AppCompatActivity`)와 그 Activity의 `getSupportFragmentManager()`(또는 `supportFragmentManager`)를 넘겨 주세요.
 * 팝업을 띄울 수 없는 상태이면 팝업을 띄우지 않고 `onAdShowFailed`를 1번 전달합니다(`statusCode` `200`, 메시지 `showAd failed: <원인>`). 예: 화면이 종료 중이거나 종료됨, FragmentActivity가 아님, FragmentManager가 없거나 종료됨, 화면이 백그라운드로 가서 상태가 저장된 뒤. 결과 판단은 메시지가 아니라 코드(`200`)로 해 주세요.
 
