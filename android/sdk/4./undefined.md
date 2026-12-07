@@ -240,7 +240,7 @@ public void onAdShowed() // 미디에이션 앱 오프닝 광고표시 후
 public void onAdFailedToShow(int statusCode, String message) // 미디에이션 앱 오프닝 광고표시 실패 시
 ```
 
-<table data-header-hidden><thead><tr><th width="126.01171875">파라미터 타입</th><th>파라미터 값</th></tr></thead><tbody><tr><td>파라미터 타입</td><td>파라미터 값</td></tr><tr><td>int</td><td><p><mark style="color:red;"><code>200</code></mark> = 아직 로딩 중에 show 호출 시</p><p>또는</p><p><mark style="color:red;"><code>300</code></mark> = 광고를 채우지 못함(워터폴 모두 소진)</p></td></tr><tr><td>String</td><td><p><mark style="color:red;"><code>Ad loading in progress</code></mark> = 아직 로딩 중에 show 호출 시 </p><p>또는</p><p><mark style="color:red;"><code>No valid ad available</code></mark> = 광고를 채우지 못함(워터폴 모두 소진)</p></td></tr></tbody></table>
+<table data-header-hidden><thead><tr><th width="126.01171875">파라미터 타입</th><th>파라미터 값</th></tr></thead><tbody><tr><td>파라미터 타입</td><td>파라미터 값</td></tr><tr><td>int</td><td><p><mark style="color:red;"><code>200</code></mark> = 아직 로딩 중에 show 호출 시</p><p>또는</p><p><mark style="color:red;"><code>300</code></mark> = 표시할 광고가 없음(로드하지 않았거나 로드에 실패함, 받은 광고가 만료됨, 이미 표시 중)</p></td></tr><tr><td>String</td><td><p><mark style="color:red;"><code>Ad loading in progress.</code></mark> = 아직 로딩 중에 show 호출 시 </p><p>또는</p><p><mark style="color:red;"><code>No valid ad available</code></mark> = 표시할 광고가 없음(로드하지 않았거나 로드에 실패함, 받은 광고가 만료됨, 이미 표시 중)</p></td></tr></tbody></table>
 
 ```java
 public void onAdDismissed() // 미디에이션 앱 오프닝 광고닫기 시

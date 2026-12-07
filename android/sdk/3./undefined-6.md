@@ -271,7 +271,7 @@ public void showAd(Activity activity, FragmentManager fragmentManager) // 미디
 public void setCustomizeButtonText(String primaryButtonText, String secondaryButtonText)
 ```
 
-<table data-header-hidden><thead><tr><th width="352">파라미터 타입</th><th>파라미터 값</th></tr></thead><tbody><tr><td>파라미터 타입</td><td>파라미터 값</td></tr><tr><td>String</td><td>종료 팝업의 메인 버튼 텍스트에 넣을 커스텀 문구</td></tr><tr><td>String</td><td>종료 팝업의 보조 버튼 텍스트에 넣을 커스텀 문구</td></tr></tbody></table>
+<table data-header-hidden><thead><tr><th width="352">파라미터 타입</th><th>파라미터 값</th></tr></thead><tbody><tr><td>파라미터 타입</td><td>파라미터 값</td></tr><tr><td>String</td><td>종료 팝업의 메인 버튼 텍스트에 넣을 커스텀 문구. 앱 종료 버튼 문구를 넣으세요. 이 버튼을 누르면 <code>onAdClosed</code>에 <code>PRIMARY_BUTTON</code>이 전달됩니다.</td></tr><tr><td>String</td><td>종료 팝업의 보조 버튼 텍스트에 넣을 커스텀 문구</td></tr></tbody></table>
 
 ```java
 public void setCustomDescription(String descriptionText)
@@ -375,7 +375,7 @@ fun showAd(activity : Activity, fragmentManager : FragmentManager) : Unit // 미
 fun setCustomizeButtonText(primaryButtonText : String, secondaryButtonText : String) : Unit
 ```
 
-<table data-header-hidden><thead><tr><th width="352">파라미터 타입</th><th>파라미터 값</th></tr></thead><tbody><tr><td>파라미터 타입</td><td>파라미터 값</td></tr><tr><td>String</td><td>종료 팝업의 메인 버튼 텍스트에 넣을 커스텀 문구</td></tr><tr><td>String</td><td>종료 팝업의 보조 버튼 텍스트에 넣을 커스텀 문구</td></tr></tbody></table>
+<table data-header-hidden><thead><tr><th width="352">파라미터 타입</th><th>파라미터 값</th></tr></thead><tbody><tr><td>파라미터 타입</td><td>파라미터 값</td></tr><tr><td>String</td><td>종료 팝업의 메인 버튼 텍스트에 넣을 커스텀 문구. 앱 종료 버튼 문구를 넣으세요. 이 버튼을 누르면 <code>onAdClosed</code>에 <code>PRIMARY_BUTTON</code>이 전달됩니다.</td></tr><tr><td>String</td><td>종료 팝업의 보조 버튼 텍스트에 넣을 커스텀 문구</td></tr></tbody></table>
 
 ```kotlin
 fun setCustomDescription(descriptionText : String) : Unit
@@ -454,7 +454,7 @@ fun showAd(activity : Activity, fragmentManager : FragmentManager) : Unit // 미
 fun setCustomizeButtonText(primaryButtonText : String, secondaryButtonText : String) : Unit
 ```
 
-<table data-header-hidden><thead><tr><th width="352">파라미터 타입</th><th>파라미터 값</th></tr></thead><tbody><tr><td>파라미터 타입</td><td>파라미터 값</td></tr><tr><td>String</td><td>종료 팝업의 메인 버튼 텍스트에 넣을 커스텀 문구</td></tr><tr><td>String</td><td>종료 팝업의 보조 버튼 텍스트에 넣을 커스텀 문구</td></tr></tbody></table>
+<table data-header-hidden><thead><tr><th width="352">파라미터 타입</th><th>파라미터 값</th></tr></thead><tbody><tr><td>파라미터 타입</td><td>파라미터 값</td></tr><tr><td>String</td><td>종료 팝업의 메인 버튼 텍스트에 넣을 커스텀 문구. 앱 종료 버튼 문구를 넣으세요. 이 버튼을 누르면 <code>onAdClosed</code>에 <code>PRIMARY_BUTTON</code>이 전달됩니다.</td></tr><tr><td>String</td><td>종료 팝업의 보조 버튼 텍스트에 넣을 커스텀 문구</td></tr></tbody></table>
 
 ```kotlin
 fun setCustomDescription(descriptionText : String) : Unit
@@ -648,7 +648,7 @@ public class MainActivity extends AppCompatActivity {
 
     private void createAndLoadExitPopupAd() {
         exitPopupAd = new AdWhaleMediationExitPopupAd("발급받은 placement uid 값");
-        exitPopupAd.setCustomizeButtonText("취소", "종료");
+        exitPopupAd.setCustomizeButtonText("종료", "취소");
         exitPopupAd.setCustomDescription("한 번 더 눌러 종료");
         exitPopupAd.setAdWhaleMediationExitPopupAdListener(new AdWhaleMediationExitPopupAdListener() {
             @Override
@@ -748,7 +748,7 @@ class MainActivity : AppCompatActivity() {
             setGcoder(37.5665, 126.9780)       // 지역 타게팅 전용 API(옵션)
             setPlacementName("exit_popup_main") // 레벨플레이 placement name 연동 전용 API (옵션)
 
-            setCustomizeButtonText("취소", "종료")       // (옵션)
+            setCustomizeButtonText("종료", "취소")       // (옵션)
             setCustomDescription("한 번 더 눌러 종료")   // (옵션)
 
             // 4. 리스너 등록
@@ -897,7 +897,7 @@ private fun ExitPopupScreen(
             if (gcoderLat != null && gcoderLng != null) setGcoder(gcoderLat, gcoderLng)   // 지역 타게팅 전용 API(옵션)
             if (placementName != null) setPlacementName(placementName)                    // 레벨플레이 placement name 연동 전용 API (옵션)
 
-            setCustomizeButtonText("취소", "종료") // (옵션)
+            setCustomizeButtonText("종료", "취소") // (옵션)
             setCustomDescription("한 번 더 눌러 종료") // (옵션)
 
             // 4. 리스너 등록
