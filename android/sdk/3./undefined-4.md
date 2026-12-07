@@ -339,6 +339,7 @@ public void onFailedToShow(int statusCode, String message) // 미디에이션 �
 **onFailedToShow  후처리 가이드**
 
 * 광고 표시 실패 시 onFailedToShow가 콜백됩니다. **`showAd()` 를 호출했으나 표시할 광고가 준비되지 않은 경우에도 발생합니다.**
+* 광고 네트워크가 광고를 표시하지 못한 경우에도 발생합니다. 노출 실패는 노출 1번에 1번만 전달됩니다. 단, `showAd()`에 넘긴 화면이 종료 중이거나 종료된 뒤에는 전달되지 않습니다.
 *   표시할 광고가 준비되지 않은 상태에서 `showAd(activity, listener)` 를 호출하면 `AdWhaleMediationFullScreenContentCallback` 의 **`onFailedToShow` 가 발생합니다.**
 
     ```
@@ -435,7 +436,7 @@ fun onAdShowed() : Unit // 미디에이션 보상형 광고표시 후
 ```
 
 ```kotlin
-fun onFailedToShow(statusCode : Unit, message : String) : Unit // 미디에이션 보상형 광고표시 실패 시
+fun onFailedToShow(statusCode : Int, message : String) : Unit // 미디에이션 보상형 광고표시 실패 시
 ```
 
 <table data-header-hidden><thead><tr><th width="348">파라미터 타입</th><th>파라미터 값</th></tr></thead><tbody><tr><td>파라미터 타입</td><td>파라미터 값</td></tr><tr><td>int</td><td><p>광고표시 결과 코드</p><p>(<mark style="color:red;">200 또는 300</mark>)</p></td></tr><tr><td>String</td><td><p>광고표시 결과 메시지</p><p>(<mark style="color:red;">"Internal error occurred..." 또는 "Mediation network error occurred..."</mark>)</p></td></tr></tbody></table>
@@ -510,7 +511,7 @@ fun onAdShowed() : Unit // 미디에이션 보상형 광고표시 후
 ```
 
 ```kotlin
-fun onFailedToShow(statusCode : Unit, message : String) : Unit // 미디에이션 보상형 광고표시 실패 시
+fun onFailedToShow(statusCode : Int, message : String) : Unit // 미디에이션 보상형 광고표시 실패 시
 ```
 
 <table data-header-hidden><thead><tr><th width="348">파라미터 타입</th><th>파라미터 값</th></tr></thead><tbody><tr><td>파라미터 타입</td><td>파라미터 값</td></tr><tr><td>int</td><td><p>광고표시 결과 코드</p><p>(<mark style="color:red;">200 또는 300</mark>)</p></td></tr><tr><td>String</td><td><p>광고표시 결과 메시지</p><p>(<mark style="color:red;">"Internal error occurred..." 또는 "Mediation network error occurred..."</mark>)</p></td></tr></tbody></table>
@@ -1123,6 +1124,14 @@ private fun RewardScreen(
 
 * `onDestroy()`에서 반드시 `destroy()`를 호출하세요.
 
+**호출 스레드**
+
+* 광고 객체의 메서드는 메인(UI) 스레드에서 호출하는 것을 권장합니다.
+* `loadAd()`, `showAd()`, `destroy()`는 다른 스레드에서 호출해도 SDK가 메인 스레드로 넘겨 처리합니다. 호출은 바로 반환됩니다.
+* 같은 스레드에서 호출한 순서는 그대로 지켜집니다. 예를 들어 `loadAd()` 직후 `destroy()`를 호출하면 광고를 로드하지 않습니다.
+* 로드 결과 콜백(`onAdLoaded`, `onAdFailedToLoad`)은 메인 스레드로 전달됩니다.
+* 설정 메서드(`set`으로 시작하는 메서드)는 호출한 스레드에서 바로 실행됩니다. 다른 스레드에서 호출한다면 `loadAd()`·`destroy()`와의 순서를 앱에서 맞춰 주세요.
+
 **에러 처리**
 
 * `onAdFailedToLoad`와 `onFailedToShow` 이벤트에서 적절한 에러 처리를 구현하세요.
@@ -1147,6 +1156,7 @@ private fun RewardScreen(
 **onFailedToShow  후처리 가이드**
 
 * 광고 표시 실패 시 onFailedToShow가 콜백됩니다. **`showAd()` 를 호출했으나 표시할 광고가 준비되지 않은 경우에도 발생합니다.**
+* 광고 네트워크가 광고를 표시하지 못한 경우에도 발생합니다. 노출 실패는 노출 1번에 1번만 전달됩니다. 단, `showAd()`에 넘긴 화면이 종료 중이거나 종료된 뒤에는 전달되지 않습니다.
 *   표시할 광고가 준비되지 않은 상태에서 `showAd(activity, listener)` 를 호출하면 `AdWhaleMediationFullScreenContentCallback` 의 **`onFailedToShow` 가 발생합니다.**
 
     ```

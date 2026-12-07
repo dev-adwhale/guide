@@ -287,6 +287,7 @@ public void onAdShowFailed(int statusCode, String message) // 미디에이션 �
 **onAdShowFailed  후처리 가이드**
 
 * 광고 표시 실패 시 onAdShowFailed가 콜백됩니다. **`showAd()` 를 호출했으나 표시할 광고가 준비되지 않은 경우에도 발생합니다.**
+* 화면이 종료 중이거나 광고 네트워크가 광고를 표시하지 못한 경우에도 발생합니다. 이때 `onAdShowed`는 오지 않으며, 노출 실패는 노출 1번에 1번만 전달됩니다.
 *   표시할 광고가 준비되지 않은 상태에서 `showAd(activity, fragmentManager)` 를 호출하면 **`onAdShowFailed` 가 발생합니다.**
 
     ```
@@ -369,7 +370,7 @@ fun onAdShowed() : Unit // 미디에이션 앱 전환 광고표시 후
 ```
 
 ```kotlin
-fun onAdShowFailed(statusCode : Unit, message : String) : Unit // 미디에이션 앱 전환 광고표시 실패 시
+fun onAdShowFailed(statusCode : Int, message : String) : Unit // 미디에이션 앱 전환 광고표시 실패 시
 ```
 
 <table data-header-hidden><thead><tr><th width="348">파라미터 타입</th><th>파라미터 값</th></tr></thead><tbody><tr><td>파라미터 타입</td><td>파라미터 값</td></tr><tr><td>int</td><td><p>광고표시 결과 코드</p><p>(<mark style="color:red;">200 또는 300</mark>)</p></td></tr><tr><td>String</td><td><p>광고표시 결과 메시지</p><p>(<mark style="color:red;">"Internal error occurred..." 또는 "Mediation network error occurred..."</mark>)</p></td></tr></tbody></table>
@@ -436,7 +437,7 @@ fun onAdShowed() : Unit // 미디에이션 앱 전환 광고표시 후
 ```
 
 ```kotlin
-fun onAdShowFailed(statusCode : Unit, message : String) : Unit // 미디에이션 앱 전환 광고표시 실패 시
+fun onAdShowFailed(statusCode : Int, message : String) : Unit // 미디에이션 앱 전환 광고표시 실패 시
 ```
 
 <table data-header-hidden><thead><tr><th width="348">파라미터 타입</th><th>파라미터 값</th></tr></thead><tbody><tr><td>파라미터 타입</td><td>파라미터 값</td></tr><tr><td>int</td><td><p>광고표시 결과 코드</p><p>(<mark style="color:red;">200 또는 300</mark>)</p></td></tr><tr><td>String</td><td><p>광고표시 결과 메시지</p><p>(<mark style="color:red;">"Internal error occurred..." 또는 "Mediation network error occurred..."</mark>)</p></td></tr></tbody></table>
@@ -897,8 +898,9 @@ private fun TransitionPopupScreen(
 **광고 표시 조건**
 
 * 화면 전환 직전, 메뉴 이동 직전 등 자연스러운 전환 시점에 노출하는 것을 권장합니다.
-* 중복 표시: 이미 표시 중이거나 로드 중일 때 `showAd(activity)`는 무시될 수 있으므로, 콜백 상태를 활용해 제어하세요.
-* **FragmentManager**: `showAd(Activity, FragmentManager)`에 전달하는 FragmentManager는 해당 Activity의 `getSupportFragmentManager()`(또는 `supportFragmentManager`)를 사용하세요.
+* 중복 표시: 팝업이 떠 있는 동안 같은 광고 객체로 `showAd()`를 다시 호출하지 마세요. 다시 호출하면 떠 있는 팝업은 그대로 둔 채 `onAdShowFailed`(`300`)가 전달되고, 그 팝업을 닫으면 `onAdClosed`도 전달됩니다. 두 콜백에서 모두 화면 이동을 처리한다면 화면 이동이 두 번 일어날 수 있으니, 버튼 연타 등으로 `showAd()`가 두 번 불리지 않게 해 주세요. 로드 중에 호출하면 노출되지 않고 `onAdShowFailed`가 전달됩니다.
+* **FragmentManager**: `showAd(activity, fragmentManager)`에는 팝업을 띄울 FragmentActivity(예: `AppCompatActivity`)와 그 Activity의 `getSupportFragmentManager()`(또는 `supportFragmentManager`)를 넘겨 주세요.
+* 팝업을 띄울 수 없는 상태이면 팝업을 띄우지 않고 `onAdShowFailed`를 1번 전달합니다(`statusCode` `200`, 메시지 `showAd failed: <원인>`). 예: 화면이 종료 중이거나 종료됨, FragmentActivity가 아님, FragmentManager가 없거나 종료됨, 화면이 백그라운드로 가서 상태가 저장된 뒤. 결과 판단은 메시지가 아니라 코드(`200`)로 해 주세요.
 
 **리스너 정리**
 
@@ -908,14 +910,23 @@ private fun TransitionPopupScreen(
 
 * `onDestroy()`에서 반드시 `destroy()`를 호출하세요.
 
+**호출 스레드**
+
+* 광고 객체의 메서드는 메인(UI) 스레드에서 호출하는 것을 권장합니다.
+* `loadAd()`, `showAd()`, `destroy()`는 다른 스레드에서 호출해도 SDK가 메인 스레드로 넘겨 처리합니다. 호출은 바로 반환됩니다.
+* 같은 스레드에서 호출한 순서는 그대로 지켜집니다. 예를 들어 `loadAd()` 직후 `destroy()`를 호출하면 광고를 로드하지 않습니다.
+* 로드 결과 콜백(`onAdLoaded`, `onAdLoadFailed`)은 메인 스레드로 전달됩니다.
+* 설정 메서드(`set`으로 시작하는 메서드)와 `resume()`은 호출한 스레드에서 바로 실행됩니다. 다른 스레드에서 호출한다면 `loadAd()`·`destroy()`와의 순서를 앱에서 맞춰 주세요.
+
 **에러 처리**
 
-* `onAdFailedToLoad`와 `onAdShowFailed` 이벤트에서 적절한 에러 처리를 구현하세요.
+* `onAdLoadFailed`와 `onAdShowFailed` 이벤트에서 적절한 에러 처리를 구현하세요.
 * 에러 코드와 메시지를 로깅하여 문제를 추적할 수 있습니다.
 
 **onAdShowFailed  후처리 가이드**
 
 * 광고 표시 실패 시 onAdShowFailed가 콜백됩니다. **`showAd()` 를 호출했으나 표시할 광고가 준비되지 않은 경우에도 발생합니다.**
+* 화면이 종료 중이거나 광고 네트워크가 광고를 표시하지 못한 경우에도 발생합니다. 이때 `onAdShowed`는 오지 않으며, 노출 실패는 노출 1번에 1번만 전달됩니다.
 *   표시할 광고가 준비되지 않은 상태에서 `showAd(activity, fragmentManager)` 를 호출하면 **`onAdShowFailed` 가 발생합니다.**
 
     ```
