@@ -355,6 +355,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
 
 * 앱이 포그라운드 상태일 때만 광고를 표시해야 합니다.
 * `AppLifecycleState`를 확인하여 앱이 활성 상태일 때만 광고를 표시하세요.
+* 앱이 백그라운드일 때도 `onLoaded`가 호출될 수 있습니다. `onLoaded`에서 바로 `showAd()`를 호출한다면 앱이 화면에 보이는 상태(`AppLifecycleState.resumed`)인지 확인하세요. (Android)
 
 #### 리스너 정리 <a href="#id-3___395" id="id-3___395"></a>
 
@@ -364,6 +365,11 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
 
 * `onLoadFailed`와 `onShowFailed` 이벤트에서 적절한 에러 처리를 구현하세요.
 * 에러 코드와 메시지를 로깅하여 문제를 추적할 수 있습니다.
+* 로드 중 SDK 내부 오류가 나도 `onLoadFailed`가 호출됩니다(`errorCode` `"200"`). (Android)
+* 광고 설정 응답이 10초 안에 오지 않으면 이전에 받은 설정으로 진행하거나 `onLoadFailed`(`errorCode` `"300"`)를 호출합니다. (Android)
+* `onLoadFailed`에서 다시 로드할 때는 바로 호출하지 말고 지연을 두세요. 예: 5초 뒤에 다시 로드하고, 실패할 때마다 간격을 두 배씩 늘려 최대 60초 간격으로 시도합니다. 성공하면 5초로 되돌리고, 화면을 닫을 때(`dispose()`)는 예약한 재로드를 취소하고 광고 객체의 `destroy()`를 호출하세요. (Android)
+* 로드 중이거나 표시할 광고가 없을 때 `showAd()`를 호출하면 `onShowFailed`가 호출됩니다. `onShowFailed`는 표시 1번에 한 번만 호출됩니다. (Android)
+* 광고 네트워크가 광고를 표시하지 못해 `onShowFailed`가 호출되면 SDK가 남은 광고 네트워크로 다시 로드합니다. 그래서 `loadAd()`를 다시 호출하지 않아도 같은 광고 객체에 `onLoaded` 또는 `onLoadFailed`가 호출될 수 있습니다. 이 광고 객체를 더 쓰지 않는다면 `onShowFailed`에서 `destroy()`를 호출하세요. (Android)
 
 #### 테스트 <a href="#id-6__410" id="id-6__410"></a>
 

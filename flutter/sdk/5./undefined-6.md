@@ -285,8 +285,9 @@ class _NextScreen extends StatelessWidget {
 #### **광고 표시 조건**
 
 * **화면 전환 직전** (`Navigator.push` 전), 사용자 액션 직후 등 자연스러운 타이밍에 표시하세요.
-* 로드되지 않은 상태에서 `showAd()`를 호출하면 표시되지 않을 수 있습니다.
-* 표시 시 Activity가 `FlutterFragmentActivity`여야 합니다.
+* 로드가 끝나기 전에 `showAd()`를 호출하면 팝업이 표시되지 않고 `onShowFailed`가 호출됩니다. (Android)
+* 팝업이 떠 있는 동안 `showAd()`를 다시 호출하지 마세요. `onShowFailed`(`errorCode` `"300"`)가 호출되고 광고 객체가 정리되어, 떠 있던 팝업을 닫아도 `onClosed`가 호출되지 않을 수 있습니다. `onShowFailed`에서 화면 이동을 처리한다면 팝업이 떠 있는 채로 화면이 바뀔 수 있습니다. (Android)
+* 표시 시 Activity가 `FlutterFragmentActivity`여야 합니다. 아니면 팝업이 표시되지 않고 `onShowFailed`가 호출됩니다(`errorCode` `"200"`). (Android)
 
 #### **플랫폼**
 
@@ -301,11 +302,15 @@ class _NextScreen extends StatelessWidget {
 * `onLoadFailed`와 `onShowFailed` 이벤트에서 적절한 에러 처리를 구현하세요.
 * `onShowFailed` 시 플러그인이 인스턴스를 정리할 수 있으므로, 필요 시 재생성 후 `loadAd()`를 다시 호출하세요.
 * `onClosed`의 `reason`으로 사용자가 종료·취소했는지 분기할 수 있습니다.
+* 로드 중 SDK 내부 오류가 나도 `onLoadFailed`가 호출됩니다(`errorCode` `"200"`). (Android)
+* 광고 설정 응답이 10초 안에 오지 않으면 이전에 받은 설정으로 진행하거나 `onLoadFailed`(`errorCode` `"300"`)를 호출합니다. (Android)
+* `onLoadFailed`에서 다시 로드할 때는 바로 호출하지 말고 지연을 두세요. 예: 5초 뒤에 다시 로드하고, 실패할 때마다 간격을 두 배씩 늘려 최대 60초 간격으로 시도합니다. 성공하면 5초로 되돌리고, 화면을 닫을 때(`dispose()`)는 예약한 재로드를 취소하고 광고 객체의 `destroy()`를 호출하세요. (Android)
 
 #### **onShowFailed  후처리 가이드**
 
 * 광고 표시 실패 시 `onShowFailed`가 콜백됩니다. **`showAd()` 를 호출했으나 표시할 광고가 준비되지 않은 경우에도 발생합니다.**
 * 표시할 광고가 준비되지 않은 상태에서 `showAd()` 를 호출하면 **`onShowFailed` 가 발생합니다.**
+* 표시에 실패하면 `onShowed`는 호출되지 않습니다. (Android)
 *   앱 내 화면 전환 광고는 노출에 실패해도 앱의 흐름은 계속 진행되어야 합니다. 이 콜백에서 원래 하려던 동작(앱 종료 / 화면 이동)을 이어서 수행하세요.
 
     ```dart
