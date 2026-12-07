@@ -252,6 +252,7 @@ export default ExitPopupAdScreen;
 
 #### **광고 표시 조건**
 
+* 광고가 표시되는 동안(`onShowed` 수신 후 `onClosed` 수신 전)에는 `showAd()`를 다시 호출하지 마세요. 다시 호출하면 `onShowFailed`가 오고, 표시 중인 광고의 콜백이 오지 않을 수 있습니다. 버튼을 연달아 눌러도 한 번만 호출되도록 처리해 주세요.
 * Android **뒤로 가기** 등 앱 종료 직전 등 자연스러운 타이밍에 표시하세요.
 * 연속 뒤로 가기로 `showAd()`가 중복 호출되지 않도록 가드 플래그(`exitPopupAdGuardRef`)를 두는 것을 권장합니다.
 * 표시 시 Activity가 `ReactActivity`(또는 `FragmentActivity`를 상속한 Activity)여야 합니다.

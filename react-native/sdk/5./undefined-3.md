@@ -337,6 +337,7 @@ export default RewardAdExample;
 
 * 광고는 로드가 완료된 후에만 표시할 수 있습니다.
 * `onLoaded` 이벤트가 발생한 후에 `showAd()`를 호출해야 합니다.
+* 광고가 표시되는 동안(`onShowed` 수신 후 `onDismissed` 수신 전)에는 `showAd()`를 다시 호출하지 마세요. 다시 호출하면 `onShowFailed`가 오고, 표시 중인 광고의 보상·닫힘 콜백이 오지 않을 수 있습니다. 버튼을 연달아 눌러도 한 번만 호출되도록 처리해 주세요.
 
 #### 보상 중복 지급 방지 <a href="#id-3_____491" id="id-3_____491"></a>
 

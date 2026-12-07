@@ -261,6 +261,7 @@ export default TransitionPopupAdScreen;
 
 #### **광고 표시 조건**
 
+* 광고가 표시되는 동안(`onShowed` 수신 후 `onClosed` 수신 전)에는 `showAd()`를 다시 호출하지 마세요. 다시 호출하면 `onShowFailed`가 오고, 표시 중인 광고의 콜백이 오지 않을 수 있습니다. 버튼을 연달아 눌러도 한 번만 호출되도록 처리해 주세요.
 * **화면 전환 직전** (`navigation.navigate` / `push` 전), 사용자 액션 직후 등 자연스러운 타이밍에 표시하세요.
 * 로드되지 않은 상태에서 `showAd()`를 호출하면 표시되지 않을 수 있습니다.
 * 표시 시 Activity가 `ReactActivity`(또는 `FragmentActivity`를 상속한 Activity)여야 합니다.
