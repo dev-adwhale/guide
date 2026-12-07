@@ -775,7 +775,7 @@ class MainActivity : AppCompatActivity() {
 
                 override fun onAdClosed(reason: ADWHALE_POPUP_AD_CLOSE_REASON) {
                     Log.i("MainActivity", "onAdClosed(${reason.getCloseReasonTypeString()})")
-                    if (reason == ADWHALE_POPUP_AD_CLOSE_REASON.SECONDARY_BUTTON) finish()
+                    if (reason == ADWHALE_POPUP_AD_CLOSE_REASON.PRIMARY_BUTTON) finish()
                 }
             })
         }
@@ -924,7 +924,7 @@ private fun ExitPopupScreen(
 
                 override fun onAdClosed(reason: ADWHALE_POPUP_AD_CLOSE_REASON) {
                     Log.i("MainActivity", "onAdClosed(${reason.getCloseReasonTypeString()})")
-                    if (reason == ADWHALE_POPUP_AD_CLOSE_REASON.SECONDARY_BUTTON) activity.finish()
+                    if (reason == ADWHALE_POPUP_AD_CLOSE_REASON.PRIMARY_BUTTON) activity.finish()
                 }
             })
         }
