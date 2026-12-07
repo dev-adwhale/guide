@@ -297,7 +297,7 @@ public void onAdShowFailed(int statusCode, String message) // 미디에이션 �
 **onAdShowFailed  후처리 가이드**
 
 * 광고 표시 실패 시 onAdShowFailed가 콜백됩니다. **`showAd()` 를 호출했으나 표시할 광고가 준비되지 않은 경우에도 발생합니다.**
-* 화면이 종료 중이거나 광고 네트워크가 광고를 표시하지 못한 경우에도 발생합니다. 이때 `onAdShowed`는 오지 않으며, 노출 실패는 노출 1번에 1번만 전달됩니다.
+* 광고 네트워크가 광고를 표시하지 못한 경우에도 발생합니다. 노출 실패는 노출 1번에 1번만 전달됩니다. 광고 네트워크에 따라 `onAdShowed` 뒤에 노출 실패가 전달될 수도 있습니다.
 *   표시할 광고가 준비되지 않은 상태에서 `showAd(activity)` 를 호출하면 **`onAdShowFailed` 가 발생합니다.**
 
     ```
@@ -924,7 +924,7 @@ private fun InterstitialScreen(
 **onAdShowFailed  후처리 가이드**
 
 * 광고 표시 실패 시 onAdShowFailed가 콜백됩니다. **`showAd()` 를 호출했으나 표시할 광고가 준비되지 않은 경우에도 발생합니다.**
-* 화면이 종료 중이거나 광고 네트워크가 광고를 표시하지 못한 경우에도 발생합니다. 이때 `onAdShowed`는 오지 않으며, 노출 실패는 노출 1번에 1번만 전달됩니다.
+* 광고 네트워크가 광고를 표시하지 못한 경우에도 발생합니다. 노출 실패는 노출 1번에 1번만 전달됩니다. 광고 네트워크에 따라 `onAdShowed` 뒤에 노출 실패가 전달될 수도 있습니다.
 *   표시할 광고가 준비되지 않은 상태에서 `showAd(activity)` 를 호출하면 **`onAdShowFailed` 가 발생합니다.**
 
     ```

@@ -1326,7 +1326,7 @@ fun AppOpenSampleScreen() {
 
 * `onAdFailedToLoad`와 `onAdFailedToShow` 이벤트에서 적절한 에러 처리를 구현하세요.
 * 에러 코드와 메시지를 로깅하여 문제를 추적할 수 있습니다.
-* `onAdFailedToShow`는 광고가 없을 때(`300`, `No valid ad available`), 화면이 종료 중이거나 광고 네트워크가 광고를 표시하지 못한 경우에 발생합니다. 이때 `onAdShowed`는 오지 않으며, 노출 실패는 노출 1번에 1번만 전달됩니다.
+* `onAdFailedToShow`는 광고가 없을 때(`300`, `No valid ad available`)나 광고 네트워크가 광고를 표시하지 못한 경우에 발생합니다. 노출 실패는 노출 1번에 1번만 전달됩니다.
 
 **테스트**
 
