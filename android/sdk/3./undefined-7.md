@@ -80,6 +80,64 @@ protected void onDestroy() {
 
 {% tab title="Kotlin" %}
 ```kotlin
+private var transitionPopupAd: AdWhaleMediationTransitionPopupAd? = null
+
+override fun onCreate(savedInstanceState: Bundle?) {
+    super.onCreate(savedInstanceState)
+
+    // 1. 인스턴스 생성 (placementUid)
+    transitionPopupAd = AdWhaleMediationTransitionPopupAd("발급받은 placement uid 값").apply {
+
+        // 2. 리스너 등록
+        setAdWhaleMediationTransitionPopupAdListener(object : AdWhaleMediationTransitionPopupAdListener {
+            override fun onAdLoaded() {
+                // 로드 성공
+                // 4. 표시 (로드 완료 후)
+                transitionPopupAd?.showAd(this@MainActivity, supportFragmentManager)
+            }
+
+            override fun onAdLoadFailed(statusCode: Int, message: String?) {
+                // 로드 실패
+            }
+
+            override fun onAdShowed() {
+                // 표시됨
+            }
+
+            override fun onAdShowFailed(statusCode: Int, message: String?) {
+                // 표시 실패
+            }
+
+            override fun onAdClicked() {
+                // 클릭
+            }
+
+            override fun onAdClosed(reason: ADWHALE_POPUP_AD_CLOSE_REASON?) {
+                // 닫힘 (사유 포함)
+            }
+        })
+
+        // 3. 로드
+        loadAd()
+    }
+}
+
+override fun onResume() {
+    transitionPopupAd?.resume(this) // 필수 호출
+    super.onResume()
+}
+
+override fun onDestroy() {
+    // 5. 폐기
+    transitionPopupAd?.destroy()
+    transitionPopupAd = null
+    super.onDestroy()
+}
+```
+{% endtab %}
+
+{% tab title="Compose" %}
+```kotlin
 @Composable
 fun TransitionPopupAdSample() {
 
@@ -96,8 +154,8 @@ fun TransitionPopupAdSample() {
     DisposableEffect(lifecycleOwner) {
 
         // 2. 리스너 등록
-        transitionPopupAd.setAdWhaleMediationExitPopupAdListener(
-            object : AdWhaleMediationExitPopupAdListener {
+        transitionPopupAd.setAdWhaleMediationTransitionPopupAdListener(
+            object : AdWhaleMediationTransitionPopupAdListener {
 
                 override fun onAdLoaded() {
                     // 로드 성공
@@ -148,77 +206,6 @@ fun TransitionPopupAdSample() {
 
             // 5. 폐기 (onDestroy 대체)
             transitionPopupAd.destroy()
-        }
-    }
-}
-```
-{% endtab %}
-
-{% tab title="Compose" %}
-```kotlin
-@Composable
-fun ExitPopupAdSample() {
-
-    val context = LocalContext.current
-    val activity = context as Activity
-    val fragmentManager = (activity as AppCompatActivity).supportFragmentManager
-
-    var isLoaded by remember { mutableStateOf(false) }
-
-    // recomposition 방지
-    val exitPopupAd = remember {
-        // 1. 인스턴스 생성 (placementUid)
-        AdWhaleMediationExitPopupAd("발급받은 placement uid 값")
-    }
-
-    DisposableEffect(Unit) {
-
-        // 2. 리스너 등록
-        exitPopupAd.setAdWhaleMediationExitPopupAdListener(
-            object : AdWhaleMediationExitPopupAdListener {
-
-                override fun onAdLoaded() {
-                    isLoaded = true
-                }
-
-                override fun onAdLoadFailed(statusCode: Int, message: String?) {
-                    isLoaded = false
-                }
-
-                override fun onAdShowed() {
-                    isLoaded = false
-                }
-
-                override fun onAdShowFailed(statusCode: Int, message: String?) {
-                    isLoaded = false
-                }
-
-                override fun onAdClicked() {
-                    isLoaded = false
-                }
-
-                override fun onAdClosed(reason: ADWHALE_POPUP_AD_CLOSE_REASON?) {
-                    isLoaded = false
-                }
-            }
-        )
-
-        // 3. 로드
-        exitPopupAd.loadAd()
-
-        onDispose {
-            // 5. 폐기
-            exitPopupAd.destroy()
-        }
-    }
-
-    // Compose 방식 Back 처리
-    BackHandler {
-        if (isLoaded) {
-            // 4. 표시
-            exitPopupAd.showAd(activity, fragmentManager)
-        } else {
-            activity.finish()
         }
     }
 }
@@ -565,19 +552,18 @@ LevelPlay 콘솔에서 설정한 Placement 이름을 지정하면, 해당 Placem
 ```java
 import android.os.Bundle;
 import android.util.Log;
-import android.view.KeyEvent;
+import android.view.View;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.fragment.app.FragmentManager;
 import net.adwhale.sdk.mediation.ads.ADWHALE_POPUP_AD_CLOSE_REASON;
 import net.adwhale.sdk.mediation.ads.AdWhaleMediationAds;
-import net.adwhale.sdk.mediation.ads.AdWhaleMediationExitPopupAd;
-import net.adwhale.sdk.mediation.ads.AdWhaleMediationExitPopupAdListener;
 import net.adwhale.sdk.mediation.ads.AdWhaleMediationOnInitCompleteListener;
+import net.adwhale.sdk.mediation.ads.AdWhaleMediationTransitionPopupAd;
+import net.adwhale.sdk.mediation.ads.AdWhaleMediationTransitionPopupAdListener;
 import net.adwhale.sdk.utils.AdWhaleLog;
 
 public class MainActivity extends AppCompatActivity {
 
-    private AdWhaleMediationExitPopupAd exitPopupAd;
+    private AdWhaleMediationTransitionPopupAd transitionPopupAd;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -590,19 +576,25 @@ public class MainActivity extends AppCompatActivity {
             @Override
             public void onInitComplete(int statusCode, String message) {
                 Log.i("MainActivity", "onInitComplete(" + statusCode + ", " + message + ")");
-                createAndLoadExitPopupAd();
+                loadTransitionPopupAd();
+            }
+        });
+
+        findViewById(R.id.btn_next).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                showTransitionPopupAd();
             }
         });
     }
 
-    private void createAndLoadExitPopupAd() {
-        exitPopupAd = new AdWhaleMediationExitPopupAd("발급받은 placement uid 값");
-        exitPopupAd.setCustomizeButtonText("취소", "종료");
-        exitPopupAd.setCustomDescription("한 번 더 눌러 종료");
-        exitPopupAd.setAdWhaleMediationExitPopupAdListener(new AdWhaleMediationExitPopupAdListener() {
+    private void loadTransitionPopupAd() {
+        transitionPopupAd = new AdWhaleMediationTransitionPopupAd("발급받은 placement uid 값");
+        transitionPopupAd.setAdWhaleMediationTransitionPopupAdListener(new AdWhaleMediationTransitionPopupAdListener() {
             @Override
             public void onAdLoaded() {
                 Log.i("MainActivity", "onAdLoaded()");
+                showTransitionPopupAd();
             }
             @Override
             public void onAdLoadFailed(int statusCode, String message) {
@@ -625,32 +617,27 @@ public class MainActivity extends AppCompatActivity {
                 Log.i("MainActivity", "onAdClosed(" + reason.getCloseReasonTypeString() + ")");
             }
         });
-        exitPopupAd.loadAd();
+        transitionPopupAd.loadAd();
+    }
+
+    private void showTransitionPopupAd() {
+        if (transitionPopupAd != null) {
+            transitionPopupAd.showAd(this, getSupportFragmentManager());
+        }
     }
 
     @Override
     protected void onResume() {
         super.onResume();
-        if (exitPopupAd != null) exitPopupAd.resume(this);
-    }
-
-    @Override
-    public boolean onKeyDown(int keyCode, KeyEvent event) {
-        if (keyCode == KeyEvent.KEYCODE_BACK) {
-            if (exitPopupAd != null) {
-                exitPopupAd.showAd(this, getSupportFragmentManager());
-            }
-            return true;
-        }
-        return super.onKeyDown(keyCode, event);
+        if (transitionPopupAd != null) transitionPopupAd.resume(this);
     }
 
     @Override
     protected void onDestroy() {
         super.onDestroy();
-        if (exitPopupAd != null) {
-            exitPopupAd.destroy();
-            exitPopupAd = null;
+        if (transitionPopupAd != null) {
+            transitionPopupAd.destroy();
+            transitionPopupAd = null;
         }
     }
 }

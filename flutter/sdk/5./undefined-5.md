@@ -59,7 +59,7 @@ void _loadExitPopup() {
       },
     ),
   )
-    ..setCustomizeButtonText('취소', '종료')
+    ..setCustomizeButtonText('종료', '취소')
     ..setCustomDescription('앱을 종료하시겠습니까?');
 
   _exitPopupAd!.loadAd();
@@ -97,7 +97,7 @@ AdWhaleExitPopupAd(
   placementUid: 'your-placement-uid', // 필수: Placement UID
   adLoadCallback: AdWhaleExitPopupAdLoadCallback(...),
 )
-  ..setCustomizeButtonText('취소', '종료')   // 주/보조 버튼 문구
+  ..setCustomizeButtonText('종료', '취소')   // 주/보조 버튼 문구
   ..setCustomDescription('앱을 종료하시겠습니까?') // 설명 문구
   ..setRegion('서울시 서초구')              // 지역 정보
   ..setGcoder(37.49, 127.02)               // 위치 정보 (위도, 경도)
@@ -177,7 +177,7 @@ class _ExitPopupAdScreenState extends State<ExitPopupAdScreen> {
         },
       ),
     )
-      ..setCustomizeButtonText('취소', '종료')
+      ..setCustomizeButtonText('종료', '취소')
       ..setCustomDescription('앱을 종료하시겠습니까?')
       ..setRegion('서울시 서초구')
       ..setGcoder(37.49, 127.02)

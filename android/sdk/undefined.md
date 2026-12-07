@@ -3,7 +3,7 @@
 ### 기본 안내사항
 
 * **ADwhale Mediation SDK 최신 버전 사용을 권장합니다.** 하위 버전의 기술 지원은 별도로 문의해 주세요.
-* ADwhale Mediation SDK는 Android API Level 24 이상에서 동작합니다.
+* ADwhale Mediation SDK는 Android API Level 23 이상에서 동작합니다. AdMob 미디에이션으로 넣는 일부 3rd party 네트워크 어댑터(예: AppLovin 13.6.4.2)는 API Level 24 이상이 필요합니다.
 * 광고 형식별 가이드에 안내된 `resume()` / `destroy()` 등 생명주기 API를 Activity·Fragment 생명주기에 맞춰 호출해 주세요. 호출하지 않으면 광고 노출과 수익에 불이익이 생길 수 있습니다.
 * SDK를 업데이트할 때는 미디에이션·코어·어댑터 모듈을 모두 같은 배포 버전으로 함께 올려 주세요. 버전별 조합은 [Changelog](7.-changelog.md)와 [버전 설정 가이드](1./1.1.md)를 참고하세요.
 
@@ -15,7 +15,7 @@
 
 **SDK 2.7.12 업데이트: 광고 로드·노출 콜백 안정성 개선**
 
-AdWhale Android SDK 2.7.12에서 광고 로드·노출 결과 콜백이 오지 않거나 잘못 오던 문제를 고쳤습니다. 공개 API와 요구 사항(Android API Level 24 이상)은 바뀌지 않았습니다. 업데이트할 때 아래 내용을 확인해 주세요.
+AdWhale Android SDK 2.7.12에서 광고 로드·노출 결과 콜백이 오지 않거나 잘못 오던 문제를 고쳤습니다. 공개 API와 요구 사항은 바뀌지 않았습니다. 업데이트할 때 아래 내용을 확인해 주세요.
 
 * 미디에이션·코어·어댑터 모듈을 모두 2.7.12 배포 버전으로 함께 올려 주세요([1.3 프로젝트 빌드 설정](1./1.3-build.gradle.md)). Cauly 앱 종료·전면 광고와 AdMob 미디에이션 Cauly 맞춤 이벤트의 수정은 어댑터까지 올려야 적용됩니다.
 * 이전에는 콜백이 오지 않던 상황에서도 로드·노출 결과가 전달됩니다. 콜백 처리 코드를 확인해 주세요.
@@ -47,7 +47,7 @@ AdWhale Android SDK 2.7.11에서 AdMob 어댑터의 Google Mobile Ads SDK(GMA)�
   * 각 어댑터의 최신 버전은 GMA 25.5.0을 요구하므로 사용하지 마세요.
 * AdMob 미디에이션 어댑터를 쓰는 Kotlin 앱은 Kotlin Gradle 플러그인 2.2.0 이상이 필요합니다(Google Mobile Ads SDK 25.4.0 요구 사항). 버전별 빌드 결과는 [1.2 요구사항 및 사용권한](1./1.2.md)에서 확인할 수 있습니다.
 * Android Gradle Plugin 9.5 이상에서 Pangle 어댑터 8.3.0.3.0을 쓰면 R8 릴리스 빌드가 실패할 수 있습니다. [1.4 난독화(proguard) 설정](1./1.4-proguard.md)의 Pangle 항목을 추가해 주세요.
-* 매체 코드 변경은 필요 없습니다. 요구 사항(Android API Level 24 이상)도 그대로입니다.
+* 매체 코드 변경은 필요 없습니다. 요구 사항도 그대로입니다.
 
 **개선 사항**
 
