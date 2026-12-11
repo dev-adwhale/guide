@@ -30,4 +30,19 @@ ADwhale Mediation SDK에서 정의하는 Error code는 다음과 같습니다.
 
 {% hint style="info" %}
 메시지는 원인 분석용이며 내용이 바뀔 수 있습니다. 결과 판단은 메시지 문자열이 아니라 코드(`300`)로 해 주세요.
+배너 계열의 광고 영역 처리는 `onAdLoaded`(네이티브는 `onNativeAdLoaded`)를 받은 적이 있는지로 판단해 주세요.
 {% endhint %}
+
+#### 배너 · 프리로드 배너 · 네이티브 광고 로드 실패 메시지
+
+대상: 배너 `onAdLoadFailed`, 프리로드 배너 `onAdLoadFailed`, 네이티브 `onNativeAdFailedToLoad`의 String 값
+
+| 코드 | String 값 | 의미 |
+| --- | --- | --- |
+| `200` | `placementUid is required.` 등 | 연동 오류 (필수 설정 누락) |
+| `300` | `No ad mediation network found.` + 실패 원인 | 첫 로드에서 광고를 채우지 못함 |
+| `300` | `No ad mediation network found. Previous ad is still showing.` + 실패 원인 | 갱신 중 광고를 채우지 못함. 이전 광고 노출 유지, 자동 갱신 멈춤 |
+| `300` | `Failed to parse Mediation Ad Config Info.`로 시작 | 광고 설정 조회 실패 |
+| `300` | `internal exception occurred.` + 원인 | 로드 중 SDK 내부 오류 |
+
+처리 방법은 [배너](../4./undefined-1.md) 페이지의 「onAdLoadFailed 후처리 가이드」를 참고하세요.

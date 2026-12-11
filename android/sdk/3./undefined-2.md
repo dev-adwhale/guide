@@ -281,11 +281,13 @@ public void onAdLoadFailed(int statusCode, String message) // 미디에이션 �
 **onAdLoadFailed 후처리 가이드**
 
 * onAdLoadFailed는 **워터폴이 모두 소진됐을 때 1회만** 발생합니다. 개별 광고 네트워크의 실패로는 발생하지 않습니다.
-* 기존에 노출 중인 광고가 있다면 그 광고 노출은 유지되지만, 자동 갱신은 멈춥니다. 광고 갱신을 재개하려면 `loadAd()` 를 다시 호출한 뒤 `show()` 하세요.
-* **`onAdLoadFailed` 에서 무조건 광고 영역을 숨기지 마세요.** 이 콜백은 갱신 실패에서도 발생하며, 그때는 이전 광고가 그대로 노출 중입니다. 광고 영역을 `GONE` 으로 만들면 **노출 중인 광고를 스스로 가리게 됩니다.**
+* 코드 `300`은 이번 로드(또는 갱신)에서 새 광고를 받지 못했다는 뜻입니다. 화면에 광고가 남아 있는지는 상황에 따라 다릅니다.
+* **`onAdLoadFailed` 에서 무조건 광고 영역을 숨기지 마세요.** 이 콜백은 갱신 실패에서도 발생하며, 그때는 이전 광고가 그대로 노출 중입니다. 광고 영역을 `GONE` 으로 만들면 **노출 중인 광고를 스스로 가리게 됩니다.** 광고 영역을 숨길지는 `loadAd()` 호출 뒤 `onAdLoaded`를 받은 적이 있는지로 판단해 주세요.
+* 이전 광고를 유지한 채 실패하면 자동 갱신이 멈춥니다. 갱신을 재개하려면 `loadAd()`를 다시 호출한 뒤 `onAdLoaded`에서 `show()`를 호출하세요. `loadAd()`를 다시 호출하면 새 광고를 `show()`할 때까지 이전 광고가 그대로 노출됩니다. `onAdLoadFailed` 안에서 바로 호출하지 말고, 화면에 돌아올 때(`onResume`) 등 적절한 시점에 호출해 주세요.
+* 상황별 처리와 예제는 아래 「8. 주의사항」의 「onAdLoadFailed 후처리 가이드」를 참고하세요.
 {% endhint %}
 
-<table data-header-hidden><thead><tr><th width="132.26953125">파라미터 타입</th><th>파라미터 값</th></tr></thead><tbody><tr><td>파라미터 타입</td><td>파라미터 값</td></tr><tr><td>int</td><td><p><mark style="color:red;"><code>200</code></mark> = 연동 오류(placementUid · 배너 사이즈 미설정 등)</p><p>또는</p><p><mark style="color:red;"><code>300</code></mark> = 광고를 채우지 못함(워터폴 모두 소진)</p></td></tr><tr><td>String</td><td><p><mark style="color:red;"><code>placementUid is required.</code></mark> / <mark style="color:red;"><code>ADWHALE_AD_SIZE is required.</code></mark> = 연동 오류 메시지</p><p>또는</p><p><mark style="color:red;"><code>No ad mediation network found.</code></mark> = 노출 전 광고를 채우지 못함(워터폴 모두 소진)<br>또는<br><mark style="color:red;"><code>No ad mediation network found. Previous ad is still showing.</code></mark> = 갱신 중 광고를 채우지 못함(워터폴 모두 소진, 이전 광고 노출 유지)</p></td></tr></tbody></table>
+<table data-header-hidden><thead><tr><th width="132.26953125">파라미터 타입</th><th>파라미터 값</th></tr></thead><tbody><tr><td>파라미터 타입</td><td>파라미터 값</td></tr><tr><td>int</td><td><p><mark style="color:red;"><code>200</code></mark> = 연동 오류(placementUid · 배너 사이즈 미설정 등)</p><p>또는</p><p><mark style="color:red;"><code>300</code></mark> = 광고를 채우지 못함(워터폴 모두 소진)</p></td></tr><tr><td>String</td><td><p><mark style="color:red;"><code>placementUid is required.</code></mark> / <mark style="color:red;"><code>ADWHALE_AD_SIZE is required.</code></mark> = 연동 오류 메시지</p><p>또는</p><p><mark style="color:red;"><code>No ad mediation network found.</code></mark> = 노출 전 광고를 채우지 못함(워터폴 모두 소진)<br>또는<br><mark style="color:red;"><code>No ad mediation network found. Previous ad is still showing.</code></mark> = 갱신 중 광고를 채우지 못함(워터폴 모두 소진, 이전 광고 노출 유지)<br>또는<br><mark style="color:red;"><code>Failed to parse Mediation Ad Config Info.</code></mark> 등 = 광고 설정 조회 실패</p></td></tr></tbody></table>
 
 ```java
 public void onAdShowFailed(int statusCode, String message) // 배너광고 노출 실패 시
@@ -374,6 +376,10 @@ fun onAdLoadFailed(statusCode : Int, message : String) : Unit // 미디에이션
 
 <table data-header-hidden><thead><tr><th width="348">파라미터 타입</th><th>파라미터 값</th></tr></thead><tbody><tr><td>파라미터 타입</td><td>파라미터 값</td></tr><tr><td>Int</td><td><p>실패 코드</p><p>(<mark style="color:red;">200 또는 300</mark>)</p></td></tr><tr><td>String</td><td><p>실패 메시지</p><p>(<mark style="color:red;">"placementUid is required." 등 연동 오류, "No ad mediation network found." 또는 "No ad mediation network found. Previous ad is still showing."</mark>)</p></td></tr></tbody></table>
 
+{% hint style="info" %}
+`onAdLoadFailed` 처리 방법은 아래 「8. 주의사항」의 「onAdLoadFailed 후처리 가이드」를 참고하세요.
+{% endhint %}
+
 ```kotlin
 fun onAdShowFailed(statusCode : Int, message : String) : Unit // 배너광고 노출 실패 시
 ```
@@ -460,6 +466,10 @@ fun onAdLoadFailed(statusCode : Int, message : String) : Unit // 미디에이션
 ```
 
 <table data-header-hidden><thead><tr><th width="348">파라미터 타입</th><th>파라미터 값</th></tr></thead><tbody><tr><td>파라미터 타입</td><td>파라미터 값</td></tr><tr><td>Int</td><td><p>실패 코드</p><p>(<mark style="color:red;">200 또는 300</mark>)</p></td></tr><tr><td>String</td><td><p>실패 메시지</p><p>(<mark style="color:red;">"placementUid is required." 등 연동 오류, "No ad mediation network found." 또는 "No ad mediation network found. Previous ad is still showing."</mark>)</p></td></tr></tbody></table>
+
+{% hint style="info" %}
+`onAdLoadFailed` 처리 방법은 아래 「8. 주의사항」의 「onAdLoadFailed 후처리 가이드」를 참고하세요.
+{% endhint %}
 
 ```kotlin
 fun onAdShowFailed(statusCode : Int, message : String) : Unit // 배너광고 노출 실패 시
@@ -1362,8 +1372,241 @@ class MainActivity : AppCompatActivity() {
 **onAdLoadFailed 후처리 가이드**
 
 * onAdLoadFailed는 **워터폴이 모두 소진됐을 때 1회만** 발생합니다. 개별 광고 네트워크의 실패로는 발생하지 않습니다.
-* 기존에 노출 중인 광고가 있다면 그 광고 노출은 유지되지만, 자동 갱신은 멈춥니다. 광고 갱신을 재개하려면 `loadAd()`를 다시 호출한 뒤 `onAdLoaded()`에서 `show()`를 호출하세요.
+* 코드 `300`은 이번 로드(또는 갱신)에서 새 광고를 받지 못했다는 뜻입니다. 화면에 광고가 남아 있는지는 아래 표처럼 상황에 따라 다릅니다.
 * **`onAdLoadFailed` 에서 무조건 광고 영역을 숨기지 마세요.** 이 콜백은 갱신 실패에서도 발생하며, 그때는 이전 광고가 그대로 노출 중입니다. 광고 영역을 `GONE` 으로 만들면 **노출 중인 광고를 스스로 가리게 됩니다.**
+* 광고 영역을 숨길지는 **`loadAd()` 호출 뒤 `onAdLoaded`를 받은 적이 있는지**로 판단해 주세요. 받은 적이 있으면 이전 광고가 노출 중이니 영역을 그대로 두세요.
+* 이전 광고를 유지한 채 실패하면 자동 갱신이 멈춥니다. 갱신을 재개하려면 `loadAd()`를 다시 호출한 뒤 `onAdLoaded()`에서 `show()`를 호출하세요. `loadAd()`를 다시 호출하면 새 광고를 `show()`할 때까지 이전 광고가 그대로 노출됩니다. **`onAdLoadFailed` 안에서 바로 호출하지 말고**, 화면에 돌아올 때(`onResume`) 등 적절한 시점에 호출해 주세요. 지연을 두고 다시 로드하는 방법은 [주요공지](../undefined.md)의 2026/12/04 공지를 참고하세요.
+
+| 상황 | 코드 | String 값 | 화면 | 자동 갱신 | 앱에서 할 일 |
+| --- | --- | --- | --- | --- | --- |
+| 연동 오류 | `200` | `placementUid is required.` / `ADWHALE_AD_SIZE is required.` | 광고 없음 | 시작 안 함 | 설정 확인 |
+| 첫 로드에서 광고를 채우지 못함 | `300` | `No ad mediation network found.` + 실패 원인 | 광고 없음 | 시작 안 함 | 영역을 숨겨도 됩니다. 다시 시도하려면 적절한 시점에 `loadAd()` |
+| 갱신 중 광고를 채우지 못함 | `300` | `No ad mediation network found. Previous ad is still showing.` + 실패 원인 | **이전 광고 유지** | **멈춤** | 영역을 그대로 두세요. 재개하려면 적절한 시점에 `loadAd()` |
+| 광고 설정을 받지 못함 | `300` | `Failed to parse Mediation Ad Config Info.`로 시작 | 첫 로드면 광고 없음, 노출 중이면 이전 광고 유지 | 노출 중이면 계속 | `onAdLoaded`를 받은 적이 있으면 영역을 그대로 두세요 |
+| SDK 내부 오류 | `300` | `internal exception occurred.` + 원인 | 첫 로드면 광고 없음, 노출 중이면 이전 광고 유지 | 상황에 따라 다름 | `onAdLoaded`를 받은 적이 있으면 영역을 그대로 두세요. 다시 시도하려면 적절한 시점에 `loadAd()` |
+
+{% hint style="info" %}
+메시지는 원인 분석용이며 내용이 바뀔 수 있습니다. 화면 처리는 메시지가 아니라 코드와 `onAdLoaded` 수신 여부로 판단해 주세요.
+{% endhint %}
+
+**onAdLoadFailed 처리 예**
+
+{% tabs %}
+{% tab title="Java" %}
+```java
+private AdWhaleMediationAdBannerView adView;
+// 광고 영역을 숨길지 판단하기 위해, onAdLoaded 를 받은 적이 있는지 기억합니다.
+private boolean hasAd = false;
+// 자동 갱신이 멈췄을 수 있어 다시 loadAd() 가 필요한지 기억합니다.
+private boolean needsReload = false;
+// loadAd() 를 다시 호출한 뒤에는 새 광고를 show() 해야 노출됩니다.
+private boolean showOnLoad = true;
+
+// adContainer: adView 를 담은 레이아웃
+adView.setAdWhaleMediationAdBannerViewListener(new AdWhaleMediationAdBannerViewListener() {
+    @Override
+    public void onAdLoaded() {
+        hasAd = true;
+        needsReload = false;
+        adContainer.setVisibility(View.VISIBLE);
+        if (showOnLoad) {
+            showOnLoad = false;
+            adView.show();
+        }
+    }
+
+    @Override
+    public void onAdLoadFailed(int statusCode, String message) {
+        if (statusCode == 200) {
+            // 연동 오류: placementUid · 배너 사이즈 설정을 확인하세요.
+            return;
+        }
+        // 300: 새 광고를 받지 못했습니다. 여기서 바로 loadAd() 를 호출하지 마세요.
+        needsReload = true;
+        if (!hasAd) {
+            // 보여 줄 광고가 없을 때만 영역을 숨깁니다.
+            adContainer.setVisibility(View.GONE);
+        }
+        // hasAd 가 true 이면 이전 광고가 노출 중이므로 영역을 그대로 둡니다.
+    }
+
+    @Override public void onClickAd() { }
+    @Override public void onAdShowFailed(int statusCode, String message) { }
+    @Override public void onShowLandingScreen() { }
+    @Override public void onCloseLandingScreen() { }
+    @Override public void onTimeout(String errorMessage) { }
+});
+
+@Override
+protected void onResume() {
+    super.onResume();
+    if (adView != null) {
+        adView.resume();
+        // 자동 갱신이 멈춘 상태면 화면에 돌아올 때 다시 로드하고, 새 광고를 받으면 show() 합니다.
+        if (needsReload) {
+            needsReload = false;
+            showOnLoad = true;
+            adView.loadAd();
+        }
+    }
+}
+```
+{% endtab %}
+
+{% tab title="Kotlin" %}
+```kotlin
+private var adView: AdWhaleMediationAdBannerView? = null
+// 광고 영역을 숨길지 판단하기 위해, onAdLoaded 를 받은 적이 있는지 기억합니다.
+private var hasAd = false
+// 자동 갱신이 멈췄을 수 있어 다시 loadAd() 가 필요한지 기억합니다.
+private var needsReload = false
+// loadAd() 를 다시 호출한 뒤에는 새 광고를 show() 해야 노출됩니다.
+private var showOnLoad = true
+
+// adContainer: adView 를 담은 레이아웃
+adView?.setAdWhaleMediationAdBannerViewListener(object : AdWhaleMediationAdBannerViewListener {
+    override fun onAdLoaded() {
+        hasAd = true
+        needsReload = false
+        adContainer.visibility = View.VISIBLE
+        if (showOnLoad) {
+            showOnLoad = false
+            adView?.show()
+        }
+    }
+
+    override fun onAdLoadFailed(statusCode: Int, message: String) {
+        if (statusCode == 200) {
+            // 연동 오류: placementUid · 배너 사이즈 설정을 확인하세요.
+            return
+        }
+        // 300: 새 광고를 받지 못했습니다. 여기서 바로 loadAd() 를 호출하지 마세요.
+        needsReload = true
+        if (!hasAd) {
+            // 보여 줄 광고가 없을 때만 영역을 숨깁니다.
+            adContainer.visibility = View.GONE
+        }
+        // hasAd 가 true 이면 이전 광고가 노출 중이므로 영역을 그대로 둡니다.
+    }
+
+    override fun onClickAd() {}
+    override fun onAdShowFailed(statusCode: Int, message: String) {}
+    override fun onShowLandingScreen() {}
+    override fun onCloseLandingScreen() {}
+    override fun onTimeout(errorMessage: String) {}
+})
+
+override fun onResume() {
+    super.onResume()
+    adView?.let {
+        it.resume()
+        // 자동 갱신이 멈춘 상태면 화면에 돌아올 때 다시 로드하고, 새 광고를 받으면 show() 합니다.
+        if (needsReload) {
+            needsReload = false
+            showOnLoad = true
+            it.loadAd()
+        }
+    }
+}
+```
+{% endtab %}
+
+{% tab title="Compose" %}
+```kotlin
+@Composable
+fun AdWhaleBannerAd(
+    modifier: Modifier = Modifier,
+    placementUid: String = "발급받은 placement uid 값",
+    adSize: ADWHALE_AD_SIZE = ADWHALE_AD_SIZE.BANNER320x50,
+) {
+    val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
+
+    // 광고 영역을 숨길지 판단하기 위해, onAdLoaded 를 받은 적이 있는지 기억합니다.
+    var hasAd by remember { mutableStateOf(false) }
+    // 자동 갱신이 멈췄을 수 있어 다시 loadAd() 가 필요한지 기억합니다.
+    var needsReload by remember { mutableStateOf(false) }
+    // 보여 줄 광고가 없을 때 광고 영역을 숨깁니다.
+    var hideArea by remember { mutableStateOf(false) }
+    // loadAd() 를 다시 호출한 뒤에는 새 광고를 show() 해야 노출됩니다.
+    var showOnLoad by remember { mutableStateOf(true) }
+
+    val adView = remember {
+        AdWhaleMediationAdBannerView(context).apply {
+            setPlacementUid(placementUid)
+            setAdwhaleAdSize(adSize)
+            setAdWhaleMediationAdBannerViewListener(object : AdWhaleMediationAdBannerViewListener {
+                override fun onAdLoaded() {
+                    hasAd = true
+                    needsReload = false
+                    hideArea = false
+                    if (showOnLoad) {
+                        showOnLoad = false
+                        this@apply.show()
+                    }
+                }
+
+                override fun onAdLoadFailed(statusCode: Int, message: String) {
+                    if (statusCode == 200) {
+                        // 연동 오류: placementUid · 배너 사이즈 설정을 확인하세요.
+                        return
+                    }
+                    // 300: 새 광고를 받지 못했습니다. 여기서 바로 loadAd() 를 호출하지 마세요.
+                    needsReload = true
+                    if (!hasAd) {
+                        // 보여 줄 광고가 없을 때만 영역을 숨깁니다.
+                        hideArea = true
+                    }
+                    // hasAd 가 true 이면 이전 광고가 노출 중이므로 영역을 그대로 둡니다.
+                }
+
+                override fun onClickAd() {}
+                override fun onAdShowFailed(statusCode: Int, message: String) {}
+                override fun onShowLandingScreen() {}
+                override fun onCloseLandingScreen() {}
+                override fun onTimeout(errorMessage: String) {}
+            })
+        }
+    }
+
+    // SDK 초기화 완료 뒤 loadAd() 호출(기본 구현 샘플코드와 같음)
+    LaunchedEffect(adView) {
+        adView.loadAd()
+    }
+
+    DisposableEffect(lifecycleOwner, adView) {
+        val observer = LifecycleEventObserver { _, event ->
+            when (event) {
+                Lifecycle.Event.ON_RESUME -> {
+                    adView.resume()
+                    // 자동 갱신이 멈춘 상태면 화면에 돌아올 때 다시 로드합니다.
+                    if (needsReload) {
+                        needsReload = false
+                        showOnLoad = true
+                        adView.loadAd()
+                    }
+                }
+                Lifecycle.Event.ON_PAUSE -> adView.pause()
+                else -> Unit
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+            adView.destroy()
+        }
+    }
+
+    // 영역을 숨길 때도 adView 를 화면에서 떼지 않고 높이만 0으로 줄입니다.
+    AndroidView(
+        modifier = if (hideArea) modifier.height(0.dp) else modifier,
+        factory = { adView }
+    )
+}
+```
+{% endtab %}
+{% endtabs %}
 
 **성능 최적화**
 

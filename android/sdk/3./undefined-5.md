@@ -1160,8 +1160,20 @@ LevelPlay 콘솔에서 설정한 Placement 이름을 지정하면, 해당 Placem
 **onNativeAdFailedToLoad  후처리 가이드**
 
 * onNativeAdFailedToLoad는 **워터폴이 모두 소진됐을 때 1회만** 발생합니다. 개별 광고 네트워크의 실패로는 발생하지 않습니다.
-* 기존에 노출 중인 광고가 있다면 그 광고 노출은 유지되지만, 자동 갱신은 멈춥니다. 광고 갱신을 재개하려면 `커스텀네이티브이면-loadAdWithBinder()` 또는 `템플릿네이티브이면-loadAdWithTemplate()` 를 다시 호출하세요. `show()` 만 다시 호출해도 재개되지 않습니다.
-* **`onNativeAdFailedToLoad` 에서 무조건 광고 영역을 숨기지 마세요.** 이 콜백은 갱신 실패에서도 발생하며, 그때는 이전 광고가 그대로 노출 중입니다. 광고 영역을 `GONE` 으로 만들면 **노출 중인 광고를 스스로 가리게 됩니다.**
+* **`onNativeAdFailedToLoad` 에서 무조건 광고 영역을 숨기지 마세요.** 이 콜백은 갱신 실패에서도 발생하며, 그때는 이전 광고가 그대로 노출 중입니다(메시지 `No ad mediation network found. Previous ad is still showing.`). 광고 영역을 `GONE` 으로 만들면 **노출 중인 광고를 스스로 가리게 됩니다.** 광고 영역을 숨길지는 `onNativeAdLoaded`를 받은 적이 있는지로 판단해 주세요.
+* 이전 광고를 유지한 채 실패하면 자동 갱신이 멈춥니다. 갱신을 재개하려면 커스텀 네이티브는 `loadAdWithBinder()`, 템플릿 네이티브는 `loadAdWithTemplate()`를 다시 호출하세요. `show()`만 다시 호출해서는 재개되지 않습니다. **`onNativeAdFailedToLoad` 안에서 바로 호출하지 말고**, 화면에 돌아올 때(`onResume`) 등 적절한 시점에 호출해 주세요.
+
+| 상황 | 코드 | String 값 | 화면 | 자동 갱신 | 앱에서 할 일 |
+| --- | --- | --- | --- | --- | --- |
+| 연동 오류 | `200` | `placementUid is required.` / `AD_WHALE_NATIVE_TEMPLATE is required for template binding.` / `AdWhaleNativeAdBinder is required for custom binding.` / `customLayout is required for custom binding.` | 광고 없음 | 시작 안 함 | 설정 확인 |
+| 첫 로드에서 광고를 채우지 못함 | `300` | `No ad mediation network found.` + 실패 원인 | 광고 없음 | 시작 안 함 | 영역을 숨겨도 됩니다. 다시 시도하려면 적절한 시점에 다시 로드(`loadAdWithBinder()` · `loadAdWithTemplate()`) |
+| 갱신 중 광고를 채우지 못함 | `300` | `No ad mediation network found. Previous ad is still showing.` + 실패 원인 | **이전 광고 유지** | **멈춤** | 영역을 그대로 두세요. 재개하려면 적절한 시점에 다시 로드(`loadAdWithBinder()` · `loadAdWithTemplate()`) |
+| 광고 설정을 받지 못함 | `300` | `Failed to parse Mediation Ad Config Info.`로 시작 | 첫 로드면 광고 없음, 노출 중이면 이전 광고 유지 | 노출 중이면 계속 | `onNativeAdLoaded`를 받은 적이 있으면 영역을 그대로 두세요 |
+| SDK 내부 오류 | `300` | `internal exception occurred.` + 원인 | 첫 로드면 광고 없음, 노출 중이면 이전 광고 유지 | 상황에 따라 다름 | `onNativeAdLoaded`를 받은 적이 있으면 영역을 그대로 두세요. 다시 시도하려면 적절한 시점에 다시 로드(`loadAdWithBinder()` · `loadAdWithTemplate()`) |
+
+{% hint style="info" %}
+메시지는 원인 분석용이며 내용이 바뀔 수 있습니다. 화면 처리는 메시지가 아니라 코드와 `onNativeAdLoaded` 수신 여부로 판단해 주세요.
+{% endhint %}
 
 **onNativeAdShowFailed  후처리 가이드**
 
