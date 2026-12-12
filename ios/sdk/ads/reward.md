@@ -408,6 +408,7 @@ func rewardedAd(_ ad: AdWhaleMediationRewardAd,
 **`didFailToShowWithError` 후처리**
 
 * 노출할 광고가 준비되지 않은 상태에서 `show(from:rewardDelegate:)` 를 호출해도 이 콜백이 발생합니다.
+* 다른 화면(시트·팝업 등)을 띄우고 있는 ViewController 로 노출하면 광고 네트워크가 화면을 띄우지 못해 이 콜백이 발생합니다. 광고 네트워크 단계에서 노출에 실패한 광고는 다시 노출할 수 없으므로 `loadAd(loadDelegate:)` 로 새로 로드한 뒤 노출해 주세요.
 * 보상형은 사용자가 **"광고 보고 보상 받기"** 를 누른 직후이므로, 아무 반응이 없으면 보상이 지급되지 않은 것으로 오해할 수 있습니다. 이 콜백에서 반드시 안내를 노출하세요.
 * 이 콜백이 발생한 경우 **보상은 지급되지 않습니다.** `userDidEarnReward` 만을 보상 지급의 기준으로 사용하세요.
 {% endhint %}
