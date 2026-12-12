@@ -16,27 +16,47 @@
 배너 광고는 `AdWhaleAdView` 컴포넌트를 사용하여 구현합니다.
 
 ```typescript
-import React, { useState } from 'react';
-import { View, StyleSheet } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { AppState, Platform, View, StyleSheet } from 'react-native';
 import { AdWhaleAdView, AdWhaleAdSize } from 'adwhale-sdk-react-native';
 
 const BannerAdExample: React.FC = () => {
-  const [isLoaded, setIsLoaded] = useState(false);
+  const [loadAd, setLoadAd] = useState(true);
+  const [hideBanner, setHideBanner] = useState(false); // 광고 영역을 숨길지
+  const hasAd = useRef(false); // 광고를 받은 적이 있는지
+  const needsReload = useRef(false); // 자동 갱신이 멈춰 다시 로드해야 하는지
+
+  useEffect(() => {
+    // 앱으로 돌아왔을 때 다시 받아야 하면 loadAd 를 다시 true 로 바꿔 같은 배너로 다시 로드합니다.
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active' && needsReload.current) {
+        needsReload.current = false;
+        setLoadAd(true);
+      }
+    });
+    return () => subscription.remove();
+  }, []);
 
   return (
     <View style={styles.container}>
       <AdWhaleAdView
-        style={styles.banner}
+        // 숨길 때는 컴포넌트를 빼지 않고 높이만 0으로 줄입니다(빼면 광고 객체가 정리됩니다)
+        style={[styles.banner, hideBanner && styles.hidden]}
         placementUid="your-placement-uid"
         adSize={AdWhaleAdSize.BANNER_320x50}
-        loadAd={true}
+        loadAd={loadAd}
         onAdLoaded={() => {
           console.log('배너 광고 로드 성공');
-          setIsLoaded(true);
+          hasAd.current = true;
+          setHideBanner(false);
         }}
         onAdLoadFailed={(event) => {
           console.log('배너 광고 로드 실패:', event.statusCode, event.message);
-          setIsLoaded(false);
+          // 실패하면 자동 갱신이 멈춥니다. loadAd 를 false 로 두었다가 앱으로 돌아올 때 true 로 바꿔 다시 로드합니다.
+          needsReload.current = true;
+          setLoadAd(false);
+          // Android 는 받은 광고가 그대로 보이고, iOS 는 광고가 남지 않습니다.
+          setHideBanner(!(Platform.OS === 'android' && hasAd.current));
         }}
         onAdClicked={() => {
           console.log('배너 광고 클릭됨');
@@ -55,6 +75,9 @@ const styles = StyleSheet.create({
   banner: {
     width: '100%',
     height: 50,
+  },
+  hidden: {
+    height: 0,
   },
 });
 
@@ -167,8 +190,8 @@ import { AdWhaleAdView, AdWhaleAdSize } from 'adwhale-sdk-react-native';
 다음은 React Native 컴포넌트에서 배너 광고를 구현하는 완전한 예시입니다.
 
 ```typescript
-import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, ScrollView } from 'react-native';
+import React, { useState, useEffect, useRef } from 'react';
+import { AppState, Platform, View, Text, StyleSheet, ScrollView } from 'react-native';
 import { 
   AdWhaleAdView, 
   AdWhaleAdSize,
@@ -178,8 +201,10 @@ import {
 const PLACEMENT_UID = 'your-placement-uid';
 
 const BannerAdScreen: React.FC = () => {
-  const [isLoaded, setIsLoaded] = useState(false);
   const [loadAd, setLoadAd] = useState(false);
+  const [hideBanner, setHideBanner] = useState(false); // 광고 영역을 숨길지
+  const hasAd = useRef(false); // 광고를 받은 적이 있는지
+  const needsReload = useRef(false); // 자동 갱신이 멈춰 다시 로드해야 하는지
 
   useEffect(() => {
     // SDK 초기화
@@ -198,6 +223,17 @@ const BannerAdScreen: React.FC = () => {
       });
   }, []);
 
+  useEffect(() => {
+    // 앱으로 돌아왔을 때 다시 받아야 하면 loadAd 를 다시 true 로 바꿔 같은 배너로 다시 로드합니다.
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active' && needsReload.current) {
+        needsReload.current = false;
+        setLoadAd(true);
+      }
+    });
+    return () => subscription.remove();
+  }, []);
+
   return (
     <ScrollView style={styles.container}>
       <View style={styles.content}>
@@ -210,17 +246,23 @@ const BannerAdScreen: React.FC = () => {
       {/* 배너 광고 영역 */}
       <View style={styles.bannerContainer}>
         <AdWhaleAdView
-          style={styles.banner}
+          // 숨길 때는 컴포넌트를 빼지 않고 높이만 0으로 줄입니다(빼면 광고 객체가 정리됩니다)
+          style={[styles.banner, hideBanner && styles.hidden]}
           placementUid={PLACEMENT_UID}
           adSize={AdWhaleAdSize.BANNER_320x50}
           loadAd={loadAd}
           onAdLoaded={() => {
             console.log('배너 광고 로드 성공');
-            setIsLoaded(true);
+            hasAd.current = true;
+            setHideBanner(false);
           }}
           onAdLoadFailed={(event) => {
             console.log('배너 광고 로드 실패:', event.statusCode, event.message);
-            setIsLoaded(false);
+            // 실패하면 자동 갱신이 멈춥니다. loadAd 를 false 로 두었다가 앱으로 돌아올 때 true 로 바꿔 다시 로드합니다.
+            needsReload.current = true;
+            setLoadAd(false);
+            // Android 는 받은 광고가 그대로 보이고, iOS 는 광고가 남지 않습니다.
+            setHideBanner(!(Platform.OS === 'android' && hasAd.current));
           }}
           onAdClicked={() => {
             console.log('배너 광고 클릭됨');
@@ -260,6 +302,9 @@ const styles = StyleSheet.create({
     width: '100%',
     height: 50,
   },
+  hidden: {
+    height: 0,
+  },
 });
 
 export default BannerAdScreen;
@@ -276,16 +321,26 @@ export default BannerAdScreen;
 
 * 배너 사이즈나 placement UID를 변경할 때는 컴포넌트를 재생성해야 합니다.
 * `key` prop을 사용하여 컴포넌트를 강제로 재생성할 수 있습니다.
+* 같은 설정으로 광고를 다시 받을 때는 재생성하지 말고 `loadAd` prop을 `false`로 바꿨다가 다시 `true`로 바꾸세요. 같은 배너로 다시 로드합니다. 한 번의 렌더에서 `false`와 `true`를 연달아 바꾸면 값이 바뀌지 않은 것으로 보여 다시 로드하지 않습니다.
+* 컴포넌트를 빼거나 `key`를 바꾸면 기존 광고 객체는 정리(destroy)됩니다.
 
 #### 에러 처리 <a href="#id-4___499" id="id-4___499"></a>
 
-* `onAdLoadFailed` 이벤트에서 적절한 에러 처리를 구현하세요.
-* 에러 코드와 메시지를 로깅하여 문제를 추적할 수 있습니다.
+* 에러 코드와 메시지는 원인 확인용으로 로깅하세요. 메시지 문구는 바뀔 수 있으니 화면 처리 판단에 쓰지 마세요.
 
 #### onAdLoadFailed 후처리 가이드
 
 * `onAdLoadFailed`는 **워터폴이 모두 소진됐을 때 1회만** 발생합니다. 개별 광고 네트워크의 실패로는 발생하지 않습니다.
-* 기존에 노출 중인 광고가 있다면 그 광고 노출은 유지되지만, 자동 갱신은 멈춥니다. 광고 갱신을 재개하려면 `loadAd` 를 다시 호출하세요.
+* `onAdLoadFailed`는 첫 로드뿐 아니라 자동 갱신이 실패할 때도 옵니다. 실패하면 자동 갱신이 멈춥니다.
+* 실패했다고 컴포넌트를 빼거나 영역을 없애지 마세요. 다시 받으려면 앱으로 돌아올 때 `loadAd` prop을 `false`에서 `true`로 바꿔 같은 배너로 다시 로드합니다(「2. 기본 구현 샘플코드」 참고).
+* 콜백 안에서 바로 다시 로드하면 광고가 없는 동안 요청이 반복될 수 있으니 피하세요.
+* 실패했을 때 화면은 플랫폼마다 다릅니다. 영역을 숨길지는 아래 기준으로 판단하세요(예제의 `hideBanner`).
+
+| 상황 | Android | iOS |
+| --- | --- | --- |
+| 첫 로드 실패 | 광고 없음 → 영역 숨김 | 광고 없음 → 영역 숨김 |
+| 갱신 실패(광고를 받은 적 있음) | 띄워 둔 광고가 그대로 보임 → 영역 유지 | 광고가 남지 않음 → 영역 숨김 |
+| 같은 배너로 다시 로드 | 새 광고를 받을 때까지 이전 광고 유지 | 이전 광고를 지우고 새로 받음 |
 
 #### 성능 최적화 <a href="#id-5___504" id="id-5___504"></a>
 
