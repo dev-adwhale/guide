@@ -16,6 +16,8 @@
 배너 광고는 `AdWhaleAdView` 와 `AdWhaleAdWidget` 을 사용하여 구현합니다.
 
 ```dart
+import 'dart:io' show Platform;
+
 import 'package:flutter/material.dart';
 import 'package:adwhale_sdk_flutter/adwhale_sdk_flutter.dart';
 
@@ -26,12 +28,17 @@ class BannerAdExample extends StatefulWidget {
   State<BannerAdExample> createState() => _BannerAdExampleState();
 }
 
-class _BannerAdExampleState extends State<BannerAdExample> {
+class _BannerAdExampleState extends State<BannerAdExample>
+    with WidgetsBindingObserver {
   AdWhaleAdView? _bannerAd;
+  bool _hasAd = false; // onLoaded 를 받은 적이 있는지
+  bool _hideBanner = false; // 배너 영역을 숨길지
+  bool _needsReload = false; // 자동 갱신이 멈춰 loadAd() 를 다시 불러야 하는지
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _loadBanner();
   }
 
@@ -40,13 +47,19 @@ class _BannerAdExampleState extends State<BannerAdExample> {
       listener: AdWhaleAdViewListener(
         onLoaded: (ad) {
           print('배너 광고 로드 성공');
-          setState(() {});
+          setState(() {
+            _hasAd = true;
+            _hideBanner = false;
+            _needsReload = false;
+          });
         },
         onLoadFailed: (ad, errorCode, errorMessage) {
           print('배너 광고 로드 실패: $errorCode, $errorMessage');
-          ad.destroy();
+          // destroy() 하지 않습니다. 실패하면 자동 갱신이 멈추므로, 화면에 돌아올 때 같은 객체로 다시 로드합니다.
+          // Android 는 갱신이 실패해도 이전 광고가 그대로 보이고, iOS 는 광고가 사라집니다.
           setState(() {
-            _bannerAd = null;
+            _needsReload = true;
+            _hideBanner = !(Platform.isAndroid && _hasAd);
           });
         },
         onClicked: (ad) {
@@ -61,6 +74,15 @@ class _BannerAdExampleState extends State<BannerAdExample> {
   }
 
   @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // 앱으로 돌아왔을 때 자동 갱신이 멈춰 있으면 같은 객체로 다시 로드합니다(2.7.12+1부터).
+    if (state == AppLifecycleState.resumed && _needsReload) {
+      _needsReload = false;
+      _bannerAd?.loadAd();
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: Column(
@@ -70,10 +92,10 @@ class _BannerAdExampleState extends State<BannerAdExample> {
               child: Text('앱 콘텐츠'),
             ),
           ),
-          // 배너 광고 영역
+          // 배너 광고 영역 (숨길 때는 위젯을 빼지 않고 높이만 0으로 줄입니다)
           if (_bannerAd != null)
             SizedBox(
-              height: 50,
+              height: _hideBanner ? 0 : 50,
               child: AdWhaleAdWidget(ad: _bannerAd!),
             ),
         ],
@@ -83,6 +105,7 @@ class _BannerAdExampleState extends State<BannerAdExample> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _bannerAd?.destroy();
     super.dispose();
   }
@@ -203,6 +226,8 @@ AdWhaleAdView(
 다음은 Flutter 위젯에서 배너 광고를 구현하는 완전한 예시입니다.
 
 ```dart
+import 'dart:io' show Platform;
+
 import 'package:flutter/material.dart';
 import 'package:adwhale_sdk_flutter/adwhale_sdk_flutter.dart';
 
@@ -213,13 +238,18 @@ class BannerAdScreen extends StatefulWidget {
   State<BannerAdScreen> createState() => _BannerAdScreenState();
 }
 
-class _BannerAdScreenState extends State<BannerAdScreen> {
+class _BannerAdScreenState extends State<BannerAdScreen>
+    with WidgetsBindingObserver {
   AdWhaleAdView? _bannerAd;
   AdWhaleAdSize _selectedSize = AdWhaleAdSize.BANNER_320x50;
+  bool _hasAd = false; // onLoaded 를 받은 적이 있는지
+  bool _hideBanner = false; // 배너 영역을 숨길지
+  bool _needsReload = false; // 자동 갱신이 멈춰 loadAd() 를 다시 불러야 하는지
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _initializeAndLoadBanner();
   }
 
@@ -234,19 +264,29 @@ class _BannerAdScreenState extends State<BannerAdScreen> {
     }
   }
 
+  // 사이즈를 바꿀 때만 새로 만듭니다. 같은 설정으로 다시 받을 때는 _reloadBanner() 를 씁니다.
   void _createBanner() {
     _bannerAd?.destroy();
+    _hasAd = false;
+    _hideBanner = false;
+    _needsReload = false;
     _bannerAd = AdWhaleAdView(
       listener: AdWhaleAdViewListener(
         onLoaded: (ad) {
           print('배너 광고 로드 성공');
-          setState(() {});
+          setState(() {
+            _hasAd = true;
+            _hideBanner = false;
+            _needsReload = false;
+          });
         },
         onLoadFailed: (ad, errorCode, errorMessage) {
           print('배너 광고 로드 실패: $errorCode, $errorMessage');
-          ad.destroy();
+          // destroy() 하지 않습니다. 실패하면 자동 갱신이 멈추므로, 화면에 돌아올 때 같은 객체로 다시 로드합니다.
+          // Android 는 갱신이 실패해도 이전 광고가 그대로 보이고, iOS 는 광고가 사라집니다.
           setState(() {
-            _bannerAd = null;
+            _needsReload = true;
+            _hideBanner = !(Platform.isAndroid && _hasAd);
           });
         },
         onClicked: (ad) {
@@ -264,8 +304,22 @@ class _BannerAdScreenState extends State<BannerAdScreen> {
       ..loadAd();
   }
 
+  // 같은 객체로 다시 로드합니다(2.7.12+1부터). 새 광고를 받을 때까지 Android 는 지금 광고를 유지합니다.
+  void _reloadBanner() {
+    _needsReload = false;
+    _bannerAd?.loadAd();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // 앱으로 돌아왔을 때 자동 갱신이 멈춰 있으면 다시 로드합니다.
+    if (state == AppLifecycleState.resumed && _needsReload) {
+      _reloadBanner();
+    }
+  }
+
   double _getBannerHeight() {
-    if (_bannerAd == null) return 0;
+    if (_bannerAd == null || _hideBanner) return 0;
     switch (_bannerAd!.adInfo.bannerHeight) {
       case AdWhaleAdSize.BANNER_320x50:
         return 50.0;
@@ -308,7 +362,7 @@ class _BannerAdScreenState extends State<BannerAdScreen> {
                   ),
                   const SizedBox(height: 16),
                   ElevatedButton(
-                    onPressed: _createBanner,
+                    onPressed: _reloadBanner,
                     child: const Text('광고 다시 로드'),
                   ),
                 ],
@@ -346,6 +400,7 @@ class _BannerAdScreenState extends State<BannerAdScreen> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _bannerAd?.destroy();
     super.dispose();
   }
@@ -362,19 +417,29 @@ class _BannerAdScreenState extends State<BannerAdScreen> {
 #### 위젯 재생성 <a href="#id-2___489" id="id-2___489"></a>
 
 * 배너 사이즈나 placement UID를 변경할 때는 `AdWhaleAdView` 를 `destroy`하고 새로 생성해야 합니다.
+* 같은 설정으로 광고를 다시 받을 때는 새로 만들지 말고 같은 객체로 `loadAd()`를 다시 호출하세요(2.7.12+1부터). 이전 버전에서는 같은 객체의 `loadAd()` 재호출이 무시됩니다.
 * `setState()` 를 호출하여 UI를 갱신하세요.
 * 너비는 보통 `double.infinity`로 설정하여 화면 전체를 사용합니다.
 
 #### 에러 처리 <a href="#id-4___499" id="id-4___499"></a>
 
-* `onAdLoadFailed` 이벤트에서 적절한 에러 처리를 구현하세요.
-* 에러 코드와 메시지를 로깅하여 문제를 추적할 수 있습니다.
-* 실패한 광고는 `destroy()` 를 호출하여 정리하세요.
+* 에러 코드와 메시지는 원인 확인용으로 로깅하세요. 메시지 문구는 바뀔 수 있으니 화면 처리 판단에 쓰지 마세요.
+* 화면을 닫을 때는 `dispose()`에서 광고 객체의 `destroy()`를 호출하여 정리하세요.
 
-#### **onAdLoadFailed 후처리 가이드**
+#### **onLoadFailed 후처리 가이드**
 
-* `onAdLoadFailed`는 **워터폴이 모두 소진됐을 때 1회만** 발생합니다. 개별 광고 네트워크의 실패로는 발생하지 않습니다.
-* 기존에 노출 중인 광고가 있다면 그 광고 노출은 유지되지만, 자동 갱신은 멈춥니다. 광고 갱신을 재개하려면 `loadAd()` 를 다시 호출하세요.
+* `onLoadFailed`는 **워터폴이 모두 소진됐을 때 1회만** 발생합니다. 개별 광고 네트워크의 실패로는 발생하지 않습니다.
+* `onLoadFailed`는 첫 로드뿐 아니라 갱신이 실패했을 때도 옵니다. 이 콜백에서 무조건 `destroy()`하거나 배너 영역을 없애지 마세요.
+* 실패하면 자동 갱신이 멈춥니다. 다시 받으려면 앱이나 화면으로 돌아올 때 **같은 객체로 `loadAd()`를 다시 호출**하세요(2.7.12+1부터). 다른 화면에서 돌아오는 시점은 `RouteAware` 등으로 잡아 같은 처리를 하면 됩니다.
+* 콜백 안에서 바로 `loadAd()`를 호출하면 광고가 없는 동안 요청이 반복될 수 있으니 피하세요.
+* 실패했을 때 화면은 플랫폼마다 다릅니다. 영역을 숨길지는 아래 기준으로 판단하세요(예제의 `_hideBanner`).
+
+| 상황 | Android | iOS |
+| --- | --- | --- |
+| 첫 로드 실패 | 광고 없음 → 영역 숨김 | 광고 없음 → 영역 숨김 |
+| 갱신 실패(광고를 받은 적 있음) | 이전 광고가 그대로 보임 → 영역 유지 | 광고가 사라짐 → 영역 숨김 |
+| 같은 객체로 다시 로드 | 새 광고를 받을 때까지 이전 광고 유지 | 이전 광고를 지우고 새로 받음 |
+
 
 #### 성능 최적화 <a href="#id-5___504" id="id-5___504"></a>
 

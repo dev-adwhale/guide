@@ -47,6 +47,8 @@
 **기본 구현 샘플코드**
 
 ```dart
+import 'dart:io' show Platform;
+
 import 'package:flutter/material.dart';
 import 'package:adwhale_sdk_flutter/adwhale_sdk_flutter.dart';
 
@@ -57,12 +59,17 @@ class NativeAdExample extends StatefulWidget {
   State<NativeAdExample> createState() => _NativeAdExampleState();
 }
 
-class _NativeAdExampleState extends State<NativeAdExample> {
+class _NativeAdExampleState extends State<NativeAdExample>
+    with WidgetsBindingObserver {
   AdWhaleNativeTemplateView? _nativeAd;
+  bool _hasShownAd = false; // 광고를 띄운 적이 있는지
+  bool _hideNative = false; // 광고 영역을 숨길지
+  bool _needsReload = false; // 자동 갱신이 멈춰 loadAd() 를 다시 불러야 하는지
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _loadNativeAd();
   }
 
@@ -73,17 +80,34 @@ class _NativeAdExampleState extends State<NativeAdExample> {
       nativeAdLoadCallback: AdWhaleNativeAdLoadCallback(
         onLoaded: (ad) {
           print('네이티브 광고 로드 성공');
-          setState(() {});
+          // 다시 로드한 뒤에도 showAd() 를 다시 불러야 새 광고가 보입니다.
+          _nativeAd?.showAd();
+          setState(() {
+            _hasShownAd = true;
+            _hideNative = false;
+            _needsReload = false;
+          });
         },
         onLoadFailed: (ad, errorCode, errorMessage) {
           print('네이티브 광고 로드 실패: $errorCode, $errorMessage');
-          ad.destroy();
+          // destroy() 하지 않습니다. 다시 받으려면 같은 객체로 loadAd() 를 다시 부릅니다(2.7.12+1부터).
+          // Android 는 갱신이 실패해도 띄워 둔 광고가 그대로 보이고, iOS 는 광고가 남지 않습니다.
           setState(() {
-            _nativeAd = null;
+            _needsReload = true;
+            _hideNative = !(Platform.isAndroid && _hasShownAd);
           });
         },
       ),
     )..loadAd();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // 앱으로 돌아왔을 때 다시 받아야 하면 같은 객체로 다시 로드합니다(2.7.12+1부터).
+    if (state == AppLifecycleState.resumed && _needsReload) {
+      _needsReload = false;
+      _nativeAd?.loadAd();
+    }
   }
 
   @override
@@ -97,9 +121,10 @@ class _NativeAdExampleState extends State<NativeAdExample> {
             ),
           ),
           // 네이티브 광고 영역
+          // 숨길 때는 위젯을 빼지 않고 높이만 0으로 줄입니다
           if (_nativeAd != null)
             SizedBox(
-              height: 120,
+              height: (_hasShownAd && !_hideNative) ? 120 : 0,
               child: AdWhaleAdWidget(ad: _nativeAd!),
             ),
         ],
@@ -109,6 +134,7 @@ class _NativeAdExampleState extends State<NativeAdExample> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _nativeAd?.destroy();
     super.dispose();
   }
@@ -541,6 +567,8 @@ final class ExampleCustomNativeAdView: AdWhaleNativeAdView {
 **Flutter에서 factoryId 사용**
 
 ```dart
+import 'dart:io' show Platform;
+
 import 'package:flutter/material.dart';
 import 'package:adwhale_sdk_flutter/adwhale_sdk_flutter.dart';
 
@@ -551,12 +579,17 @@ class CustomNativeAdExample extends StatefulWidget {
   State<CustomNativeAdExample> createState() => _CustomNativeAdExampleState();
 }
 
-class _CustomNativeAdExampleState extends State<CustomNativeAdExample> {
+class _CustomNativeAdExampleState extends State<CustomNativeAdExample>
+    with WidgetsBindingObserver {
   AdWhaleNativeCustomView? _nativeAd;
+  bool _hasShownAd = false; // 광고를 띄운 적이 있는지
+  bool _hideNative = false; // 광고 영역을 숨길지
+  bool _needsReload = false; // 자동 갱신이 멈춰 loadAd() 를 다시 불러야 하는지
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _loadNativeAd();
   }
 
@@ -567,17 +600,34 @@ class _CustomNativeAdExampleState extends State<CustomNativeAdExample> {
       nativeAdLoadCallback: AdWhaleNativeAdLoadCallback(
         onLoaded: (ad) {
           print('커스텀 네이티브 광고 로드 성공');
-          setState(() {});
+          // 다시 로드한 뒤에도 showAd() 를 다시 불러야 새 광고가 보입니다.
+          _nativeAd?.showAd();
+          setState(() {
+            _hasShownAd = true;
+            _hideNative = false;
+            _needsReload = false;
+          });
         },
         onLoadFailed: (ad, errorCode, errorMessage) {
           print('커스텀 네이티브 광고 로드 실패: $errorCode, $errorMessage');
-          ad.destroy();
+          // destroy() 하지 않습니다. 다시 받으려면 같은 객체로 loadAd() 를 다시 부릅니다(2.7.12+1부터).
+          // Android 는 갱신이 실패해도 띄워 둔 광고가 그대로 보이고, iOS 는 광고가 남지 않습니다.
           setState(() {
-            _nativeAd = null;
+            _needsReload = true;
+            _hideNative = !(Platform.isAndroid && _hasShownAd);
           });
         },
       ),
     )..loadAd();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // 앱으로 돌아왔을 때 다시 받아야 하면 같은 객체로 다시 로드합니다(2.7.12+1부터).
+    if (state == AppLifecycleState.resumed && _needsReload) {
+      _needsReload = false;
+      _nativeAd?.loadAd();
+    }
   }
 
   @override
@@ -591,9 +641,10 @@ class _CustomNativeAdExampleState extends State<CustomNativeAdExample> {
             ),
           ),
           // 커스텀 네이티브 광고 영역
+          // 숨길 때는 위젯을 빼지 않고 높이만 0으로 줄입니다
           if (_nativeAd != null)
             SizedBox(
-              height: 350,
+              height: (_hasShownAd && !_hideNative) ? 350 : 0,
               child: AdWhaleAdWidget(ad: _nativeAd!),
             ),
         ],
@@ -603,6 +654,7 @@ class _CustomNativeAdExampleState extends State<CustomNativeAdExample> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _nativeAd?.destroy();
     super.dispose();
   }
@@ -668,6 +720,8 @@ AdWhaleNativeCustomView(
 다음은 React Native 컴포넌트에서 템플릿 네이티브 광고를 구현하는 완전한 예시입니다.
 
 ```dart
+import 'dart:io' show Platform;
+
 import 'package:flutter/material.dart';
 import 'package:adwhale_sdk_flutter/adwhale_sdk_flutter.dart';
 
@@ -678,14 +732,18 @@ class TemplateNativeAdScreen extends StatefulWidget {
   State<TemplateNativeAdScreen> createState() => _TemplateNativeAdScreenState();
 }
 
-class _TemplateNativeAdScreenState extends State<TemplateNativeAdScreen> {
+class _TemplateNativeAdScreenState extends State<TemplateNativeAdScreen>
+    with WidgetsBindingObserver {
   AdWhaleNativeTemplateView? _nativeAd;
-  bool _isLoaded = false;
+  bool _hasShownAd = false; // 광고를 띄운 적이 있는지
+  bool _hideNative = false; // 광고 영역을 숨길지
+  bool _needsReload = false; // 자동 갱신이 멈춰 loadAd() 를 다시 불러야 하는지
   AdWhaleNativeTemplate _templateType = AdWhaleNativeTemplate.small;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _initializeAndLoadNativeAd();
   }
 
@@ -700,10 +758,13 @@ class _TemplateNativeAdScreenState extends State<TemplateNativeAdScreen> {
     }
   }
 
+  // 템플릿을 바꿀 때만 새로 만듭니다. 같은 설정으로 다시 받을 때는 _reloadNativeAd() 를 씁니다.
   void _loadNativeAd() {
     _nativeAd?.destroy();
     _nativeAd = null;
-    _isLoaded = false;
+    _hasShownAd = false;
+    _hideNative = false;
+    _needsReload = false;
 
     final customStyle = AdWhaleNativeTemplateStyle(
       mainBackgroundColorHex: '#F5F5F5',
@@ -720,16 +781,21 @@ class _TemplateNativeAdScreenState extends State<TemplateNativeAdScreen> {
       nativeAdLoadCallback: AdWhaleNativeAdLoadCallback(
         onLoaded: (ad) {
           print('네이티브 광고 로드 성공');
+          // 다시 로드한 뒤에도 showAd() 를 다시 불러야 새 광고가 보입니다.
+          _nativeAd?.showAd();
           setState(() {
-            _isLoaded = true;
+            _hasShownAd = true;
+            _hideNative = false;
+            _needsReload = false;
           });
         },
         onLoadFailed: (ad, errorCode, errorMessage) {
           print('네이티브 광고 로드 실패: $errorCode, $errorMessage');
-          ad.destroy();
+          // destroy() 하지 않습니다. 다시 받으려면 같은 객체로 loadAd() 를 다시 부릅니다(2.7.12+1부터).
+          // Android 는 갱신이 실패해도 띄워 둔 광고가 그대로 보이고, iOS 는 광고가 남지 않습니다.
           setState(() {
-            _nativeAd = null;
-            _isLoaded = false;
+            _needsReload = true;
+            _hideNative = !(Platform.isAndroid && _hasShownAd);
           });
         },
         onShowFailed: (ad, errorCode, errorMessage) {
@@ -747,6 +813,21 @@ class _TemplateNativeAdScreenState extends State<TemplateNativeAdScreen> {
       ..setGcoder(37.5, 126.9)
       ..setPlacementName('native-main')
       ..load();
+  }
+
+  // 같은 객체로 다시 로드합니다(2.7.12+1부터). onLoaded 에서 showAd() 를 다시 부릅니다.
+  void _reloadNativeAd() {
+    _needsReload = false;
+    _nativeAd?.loadAd();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // 앱으로 돌아왔을 때 다시 받아야 하면 같은 객체로 다시 로드합니다(2.7.12+1부터).
+    if (state == AppLifecycleState.resumed && _needsReload) {
+      _needsReload = false;
+      _nativeAd?.loadAd();
+    }
   }
 
   double _getHeight(AdWhaleNativeTemplate type) {
@@ -793,16 +874,17 @@ class _TemplateNativeAdScreenState extends State<TemplateNativeAdScreen> {
                     child: const Text('FULLSCREEN'),
                   ),
                   ElevatedButton(
-                    onPressed: _loadNativeAd,
+                    onPressed: _reloadNativeAd,
                     child: const Text('광고 다시 로드'),
                   ),
                 ],
               ),
             ),
           ),
-          if (_nativeAd != null && _isLoaded)
+          // 숨길 때는 위젯을 빼지 않고 높이만 0으로 줄입니다
+          if (_nativeAd != null)
             SizedBox(
-              height: _getHeight(_templateType),
+              height: (_hasShownAd && !_hideNative) ? _getHeight(_templateType) : 0,
               child: AdWhaleAdWidget(ad: _nativeAd!),
             ),
         ],
@@ -812,6 +894,7 @@ class _TemplateNativeAdScreenState extends State<TemplateNativeAdScreen> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _nativeAd?.destroy();
     super.dispose();
   }
@@ -858,11 +941,13 @@ class _FullscreenNativeAdModalState extends State<FullscreenNativeAdModal> {
         onLoaded: (ad) {
           // 로드 완료 후 자동 표시
           Future.delayed(const Duration(milliseconds: 100), () {
-            ad.showAd();
+            _nativeAd?.showAd();
           });
         },
         onLoadFailed: (ad, code, msg) {
           print('로드 실패: $code, $msg');
+          // 모달은 띄우기 전에 실패하면 화면에 광고가 없으므로 정리합니다.
+          // 화면에 붙여 둔 네이티브는 기본 구현처럼 destroy() 하지 말고 같은 객체로 다시 로드하세요.
           ad.destroy();
           _nativeAd = null;
         },
@@ -904,6 +989,7 @@ class _FullscreenNativeAdModalState extends State<FullscreenNativeAdModal> {
 #### 위젯 재생성 <a href="#id-3___547" id="id-3___547"></a>
 
 * placement UID나 템플릿 타입을 변경할 때는 `AdWhaleNativeTemplateView` (커스텀 네이티브 일 땐 `AdWhaleNativeCustomView`)를 `destroy`하고 새로 생성해야 합니다.
+* 같은 설정으로 광고를 다시 받을 때는 새로 만들지 말고 같은 객체로 `loadAd()`를 다시 호출하세요(2.7.12+1부터). `onLoaded`를 받으면 `showAd()`를 다시 호출해야 새 광고가 보입니다. 이전 버전에서는 같은 객체의 `loadAd()` 재호출이 무시됩니다.
 * `setState()` 를 호출하여 UI를 갱신하세요.
 
 #### FULLSCREEN 템플릿 <a href="#id-4_fullscreen__552" id="id-4_fullscreen__552"></a>
@@ -923,13 +1009,21 @@ class _FullscreenNativeAdModalState extends State<FullscreenNativeAdModal> {
 
 #### 에러 처리 <a href="#id-6___562" id="id-6___562"></a>
 
-* `onLoadFailed` 이벤트에서 적절한 에러 처리를 구현하세요.
-* 에러 코드와 메시지를 로깅하여 문제를 추적할 수 있습니다.
+* 에러 코드와 메시지는 원인 확인용으로 로깅하세요. 메시지 문구는 바뀔 수 있으니 화면 처리 판단에 쓰지 마세요.
+* 화면을 닫을 때는 `dispose()`에서 광고 객체의 `destroy()`를 호출하여 정리하세요.
 
 #### **onLoadFailed  후처리 가이드**
 
 * `onLoadFailed`는 **워터폴이 모두 소진됐을 때 1회만** 발생합니다. 개별 광고 네트워크의 실패로는 발생하지 않습니다.
-* 기존에 노출 중인 광고가 있다면 그 광고 노출은 유지되지만, 자동 갱신은 멈춥니다. 광고 갱신을 재개하려면 로드를 다시 호출하세요.
+* 화면에 붙여 둔 네이티브 광고는 `onLoadFailed`에서 무조건 `destroy()`하거나 영역을 없애지 마세요. 다시 받으려면 앱이나 화면으로 돌아올 때 같은 객체로 `loadAd()`를 다시 호출하고, `onLoaded`에서 `showAd()`를 호출하세요(2.7.12+1부터).
+* 콜백 안에서 바로 `loadAd()`를 호출하면 광고가 없는 동안 요청이 반복될 수 있으니 피하세요.
+* 실패했을 때 화면은 플랫폼마다 다릅니다. 영역을 숨길지는 아래 기준으로 판단하세요(예제의 `_hideNative`).
+
+| 상황 | Android | iOS |
+| --- | --- | --- |
+| 첫 로드 실패 | 광고 없음 → 영역 숨김 | 광고 없음 → 영역 숨김 |
+| 띄운 뒤 갱신·다시 로드 실패 | 띄워 둔 광고가 그대로 보임 → 영역 유지 | 광고가 남지 않음 → 영역 숨김 |
+| 같은 객체로 다시 로드 | 새 광고를 `showAd()` 할 때까지 이전 광고 유지 | 이전 광고를 지우고 새로 받음 |
 
 #### **onShowFailed  후처리 가이드**
 

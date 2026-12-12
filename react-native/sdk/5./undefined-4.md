@@ -51,33 +51,54 @@
 **기본 구현 샘플코드**
 
 ```typescript
-import React, { useRef } from 'react';
-import { View, StyleSheet } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { AppState, Platform, View, StyleSheet } from 'react-native';
 import { AdWhaleNativeTemplateView, AdWhaleNativeTemplateHandle } from 'adwhale-sdk-react-native';
 
 const NativeAdExample: React.FC = () => {
   const adRef = useRef<AdWhaleNativeTemplateHandle>(null);
+  const [showNative, setShowNative] = useState(false); // 광고 영역을 보일지
+  const adShowing = useRef(false); // 화면에 광고가 보이는지
+  const needsReload = useRef(false); // 다시 로드해야 하는지
 
-  const handleLoadAd = () => {
+  useEffect(() => {
     adRef.current?.loadAd();
-  };
-
-  const handleShowAd = () => {
-    adRef.current?.showAd();
-  };
+    // 앱으로 돌아왔을 때 다시 받아야 하면 같은 ref 로 loadAd() 를 다시 호출합니다.
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active' && needsReload.current) {
+        needsReload.current = false;
+        // 다시 로드하면 이전 광고는 지워지고, 새 광고는 showAd() 뒤에 보입니다.
+        adShowing.current = false;
+        setShowNative(false);
+        adRef.current?.loadAd();
+      }
+    });
+    return () => subscription.remove();
+  }, []);
 
   return (
     <View style={styles.container}>
       <AdWhaleNativeTemplateView
         ref={adRef}
-        style={styles.adView}
+        // 숨길 때는 컴포넌트를 빼지 않고 높이만 0으로 줄입니다(빼면 광고 객체가 정리됩니다)
+        style={[styles.adView, !showNative && styles.hidden]}
         placementUid="your-placement-uid"
         template="SMALL"
-        onAdLoaded={() => {
+        onNativeAdLoaded={() => {
           console.log('네이티브 광고 로드 성공');
+          // 로드가 끝나면 showAd() 를 호출해야 광고가 보입니다. 다시 로드한 뒤에도 다시 호출합니다.
+          adRef.current?.showAd();
+          adShowing.current = true;
+          setShowNative(true);
         }}
-        onAdFailedToLoad={(event) => {
-          console.log('네이티브 광고 로드 실패:', event.errorCode, event.errorMessage);
+        onNativeAdFailedToLoad={(event) => {
+          console.log('네이티브 광고 로드 실패:', event.statusCode, event.message);
+          needsReload.current = true;
+          // Android 는 자동 갱신이 실패해도 띄워 둔 광고가 그대로 보입니다. 그 밖에는 광고가 없으니 영역을 숨깁니다.
+          if (!(Platform.OS === 'android' && adShowing.current)) {
+            adShowing.current = false;
+            setShowNative(false);
+          }
         }}
       />
     </View>
@@ -92,6 +113,9 @@ const styles = StyleSheet.create({
   adView: {
     width: '100%',
     height: 120,
+  },
+  hidden: {
+    height: 0,
   },
 });
 
@@ -121,7 +145,7 @@ const customStyle: AdWhaleNativeTemplateStyle = {
   placementUid="your-placement-uid"
   template="MEDIUM"
   templateStyle={customStyle}
-  onAdLoaded={() => console.log('로드 성공')}
+  onNativeAdLoaded={() => console.log('로드 성공')}
 />
 ```
 
@@ -522,33 +546,54 @@ final class ExampleCustomNativeAdView: AdWhaleNativeAdView {
 **ReactNative에서 factoryId 사용**
 
 ```typescript
-import React, { useRef } from 'react';
-import { View, StyleSheet } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { AppState, Platform, View, StyleSheet } from 'react-native';
 import { AdWhaleNativeCustomView, AdWhaleNativeCustomHandle } from 'adwhale-sdk-react-native';
 
 const CustomNativeAdExample: React.FC = () => {
   const adRef = useRef<AdWhaleNativeCustomHandle>(null);
+  const [showNative, setShowNative] = useState(false); // 광고 영역을 보일지
+  const adShowing = useRef(false); // 화면에 광고가 보이는지
+  const needsReload = useRef(false); // 다시 로드해야 하는지
 
-  const handleLoadAd = () => {
+  useEffect(() => {
     adRef.current?.loadAd();
-  };
-
-  const handleShowAd = () => {
-    adRef.current?.showAd();
-  };
+    // 앱으로 돌아왔을 때 다시 받아야 하면 같은 ref 로 loadAd() 를 다시 호출합니다.
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active' && needsReload.current) {
+        needsReload.current = false;
+        // 다시 로드하면 이전 광고는 지워지고, 새 광고는 showAd() 뒤에 보입니다.
+        adShowing.current = false;
+        setShowNative(false);
+        adRef.current?.loadAd();
+      }
+    });
+    return () => subscription.remove();
+  }, []);
 
   return (
     <View style={styles.container}>
       <AdWhaleNativeCustomView
         ref={adRef}
-        style={styles.adView}
+        // 숨길 때는 컴포넌트를 빼지 않고 높이만 0으로 줄입니다(빼면 광고 객체가 정리됩니다)
+        style={[styles.adView, !showNative && styles.hidden]}
         placementUid="your-placement-uid"
         factoryId="app_custom"
-        onAdLoaded={() => {
+        onNativeAdLoaded={() => {
           console.log('커스텀 네이티브 광고 로드 성공');
+          // 로드가 끝나면 showAd() 를 호출해야 광고가 보입니다. 다시 로드한 뒤에도 다시 호출합니다.
+          adRef.current?.showAd();
+          adShowing.current = true;
+          setShowNative(true);
         }}
-        onAdFailedToLoad={(event) => {
-          console.log('커스텀 네이티브 광고 로드 실패:', event.errorCode, event.errorMessage);
+        onNativeAdFailedToLoad={(event) => {
+          console.log('커스텀 네이티브 광고 로드 실패:', event.statusCode, event.message);
+          needsReload.current = true;
+          // Android 는 자동 갱신이 실패해도 띄워 둔 광고가 그대로 보입니다. 그 밖에는 광고가 없으니 영역을 숨깁니다.
+          if (!(Platform.OS === 'android' && adShowing.current)) {
+            adShowing.current = false;
+            setShowNative(false);
+          }
         }}
       />
     </View>
@@ -564,6 +609,9 @@ const styles = StyleSheet.create({
     width: '100%',
     height: 350,
   },
+  hidden: {
+    height: 0,
+  },
 });
 
 export default CustomNativeAdExample;
@@ -573,30 +621,35 @@ export default CustomNativeAdExample;
 
 `AdWhaleNativeTemplateView` 컴포넌트는 다음 이벤트를 지원합니다:
 
-| 이벤트                | 설명            | 파라미터                         |
-| ------------------ | ------------- | ---------------------------- |
-| `onAdLoaded`       | 광고 로드 성공 시 호출 | 없음                           |
-| `onAdFailedToLoad` | 광고 로드 실패 시 호출 | `AdWhaleNativeTemplateError` |
-| `onAdShowFailed`   | 광고 표시 실패 시 호출 | `AdWhaleNativeTemplateError` |
+| 이벤트 | 설명 | 파라미터 |
+| --- | --- | --- |
+| `onNativeAdLoaded` | 광고 로드 성공 시 호출 | 없음 |
+| `onNativeAdFailedToLoad` | 광고 로드 실패 시 호출 | `AdWhaleNativeTemplateError` |
+| `onNativeAdShowFailed` | 광고 표시 실패 시 호출 | `AdWhaleNativeTemplateError` |
+| `onNativeAdClicked` | 광고 클릭 시 호출 | 없음 |
+| `onNativeAdClosed` | 광고 닫힘 시 호출 | 없음 |
 
 `AdWhaleNativeCustomView` 컴포넌트는 다음 이벤트를 지원합니다:
 
-| 이벤트                | 설명            | 파라미터                       |
-| ------------------ | ------------- | -------------------------- |
-| `onAdLoaded`       | 광고 로드 성공 시 호출 | 없음                         |
-| `onAdFailedToLoad` | 광고 로드 실패 시 호출 | `AdWhaleNativeCustomError` |
+| 이벤트 | 설명 | 파라미터 |
+| --- | --- | --- |
+| `onNativeAdLoaded` | 광고 로드 성공 시 호출 | 없음 |
+| `onNativeAdFailedToLoad` | 광고 로드 실패 시 호출 | `AdWhaleNativeCustomError` |
+| `onNativeAdShowFailed` | 광고 표시 실패 시 호출 | `AdWhaleNativeCustomError` |
+| `onNativeAdClicked` | 광고 클릭 시 호출 | 없음 |
+| `onNativeAdClosed` | 광고 닫힘 시 호출 | 없음 |
 
 #### 5. 에러 이벤트 구조
 
 ```typescript
 interface AdWhaleNativeTemplateError {
-  errorCode: number;
-  errorMessage: string;
+  statusCode: number;
+  message: string;
 }
 
 interface AdWhaleNativeCustomError {
-  errorCode: number;
-  errorMessage: string;
+  statusCode: number;
+  message: string;
 }
 ```
 
@@ -616,9 +669,11 @@ interface AdWhaleNativeCustomError {
     lng: number;
   }
   style?: StyleProp<ViewStyle>              // 스타일
-  onAdLoaded?: () => void                   // 로드 성공 콜백
-  onAdFailedToLoad?: (event) => void        // 로드 실패 콜백
-  onAdShowFailed?: (event) => void          // 표시 실패 콜백
+  onNativeAdLoaded?: () => void                   // 로드 성공 콜백
+  onNativeAdFailedToLoad?: (event) => void        // 로드 실패 콜백
+  onNativeAdShowFailed?: (event) => void          // 표시 실패 콜백
+  onNativeAdClicked?: () => void                  // 클릭 콜백
+  onNativeAdClosed?: () => void                   // 닫힘 콜백
 />
 ```
 
@@ -635,8 +690,11 @@ interface AdWhaleNativeCustomError {
     lng: number;
   }
   style?: StyleProp<ViewStyle>              // 스타일
-  onAdLoaded?: () => void                   // 로드 성공 콜백
-  onAdFailedToLoad?: (event) => void       // 로드 실패 콜백
+  onNativeAdLoaded?: () => void                   // 로드 성공 콜백
+  onNativeAdFailedToLoad?: (event) => void       // 로드 실패 콜백
+  onNativeAdShowFailed?: (event) => void         // 표시 실패 콜백
+  onNativeAdClicked?: () => void                 // 클릭 콜백
+  onNativeAdClosed?: () => void                  // 닫힘 콜백
 />
 ```
 
@@ -664,6 +722,7 @@ const PLACEMENT_UID = 'your-placement-uid';
 const TemplateNativeAdExample: React.FC = () => {
   const adRef = useRef<AdWhaleNativeTemplateHandle>(null);
   const [isLoaded, setIsLoaded] = useState(false);
+  const [hideNative, setHideNative] = useState(false); // 광고 영역을 숨길지
   const [templateType, setTemplateType] = useState<AdWhaleNativeTemplateType>('SMALL');
 
   useEffect(() => {
@@ -683,7 +742,9 @@ const TemplateNativeAdExample: React.FC = () => {
     callToActionBackgroundColor: '#007AFF',
   };
 
+  // 다시 누르면 같은 ref 로 다시 로드합니다. 이전 광고는 지워지고, 새 광고는 '광고 표시'(showAd) 뒤에 보입니다.
   const handleLoadAd = () => {
+    setIsLoaded(false);
     adRef.current?.loadAd();
   };
 
@@ -714,20 +775,24 @@ const TemplateNativeAdExample: React.FC = () => {
 
       <AdWhaleNativeTemplateView
         ref={adRef}
-        style={[styles.adView, { height: getHeight(templateType) }]}
+        // 숨길 때는 컴포넌트를 빼지 않고 높이만 0으로 줄입니다(빼면 광고 객체가 정리됩니다)
+        style={[styles.adView, { height: hideNative ? 0 : getHeight(templateType) }]}
         placementUid={PLACEMENT_UID}
         template={templateType}
         templateStyle={customStyle}
-        onAdLoaded={() => {
+        onNativeAdLoaded={() => {
           console.log('네이티브 광고 로드 성공');
           setIsLoaded(true);
+          setHideNative(false);
         }}
-        onAdFailedToLoad={(event) => {
-          console.log('네이티브 광고 로드 실패:', event.errorCode, event.errorMessage);
+        onNativeAdFailedToLoad={(event) => {
+          console.log('네이티브 광고 로드 실패:', event.statusCode, event.message);
+          // 실패하면 광고가 없으니 영역을 숨깁니다. '광고 로드'를 다시 누르면 같은 ref 로 다시 로드합니다.
           setIsLoaded(false);
+          setHideNative(true);
         }}
-        onAdShowFailed={(event) => {
-          console.log('네이티브 광고 표시 실패:', event.errorCode, event.errorMessage);
+        onNativeAdShowFailed={(event) => {
+          console.log('네이티브 광고 표시 실패:', event.statusCode, event.message);
         }}
       />
 
@@ -816,7 +881,7 @@ const FullscreenNativeAdModal: React.FC = () => {
             style={{ flex: 1 }}
             placementUid="your-placement-uid"
             template="FULLSCREEN"
-            onAdLoaded={() => {
+            onNativeAdLoaded={() => {
               // 로드 완료 후 자동 표시
               setTimeout(() => {
                 adRef.current?.showAd();
@@ -834,13 +899,15 @@ const FullscreenNativeAdModal: React.FC = () => {
 
 #### 광고 로드 타이밍 <a href="#id-2____542" id="id-2____542"></a>
 
-* `loadAd()`를 호출한 후 `onAdLoaded` 이벤트가 발생해야 `showAd()`를 호출할 수 있습니다.
+* `loadAd()`를 호출한 후 `onNativeAdLoaded` 이벤트가 발생해야 `showAd()`를 호출할 수 있습니다.
 * 광고가 로드되기 전에 `showAd()`를 호출하면 표시되지 않습니다.
 
 #### 컴포넌트 재생성 <a href="#id-3___547" id="id-3___547"></a>
 
 * placement UID나 템플릿 타입을 변경할 때는 컴포넌트를 재생성해야 합니다.
 * `key` prop을 사용하여 컴포넌트를 강제로 재생성할 수 있습니다.
+* 같은 설정으로 광고를 다시 받을 때는 재생성하지 말고 같은 ref로 `loadAd()`를 다시 호출하세요. 이전 광고는 지워지고, `onNativeAdLoaded`를 받은 뒤 `showAd()`를 다시 호출해야 새 광고가 보입니다.
+* 컴포넌트를 빼거나 `key`를 바꾸면 기존 광고 객체는 정리(destroy)됩니다.
 
 #### FULLSCREEN 템플릿 <a href="#id-4_fullscreen__552" id="id-4_fullscreen__552"></a>
 
@@ -859,19 +926,26 @@ const FullscreenNativeAdModal: React.FC = () => {
 
 #### 에러 처리 <a href="#id-6___562" id="id-6___562"></a>
 
-* `onAdFailedToLoad`와 `onAdShowFailed` 이벤트에서 적절한 에러 처리를 구현하세요.
-* 에러 코드와 메시지를 로깅하여 문제를 추적할 수 있습니다.
+* 에러 코드와 메시지는 원인 확인용으로 로깅하세요. 메시지 문구는 바뀔 수 있으니 화면 처리 판단에 쓰지 마세요.
 
-#### onLoadFailed  후처리 가이드
+#### onNativeAdFailedToLoad 후처리 가이드
 
-* `onLoadFailed`는 **워터폴이 모두 소진됐을 때 1회만** 발생합니다. 개별 광고 네트워크의 실패로는 발생하지 않습니다.
-* 기존에 노출 중인 광고가 있다면 그 광고 노출은 유지되지만, 자동 갱신은 멈춥니다. 광고 갱신을 재개하려면 로드를 다시 호출하세요.
+* `onNativeAdFailedToLoad`는 **워터폴이 모두 소진됐을 때 1회만** 발생합니다. 개별 광고 네트워크의 실패로는 발생하지 않습니다.
+* 실패했다고 컴포넌트를 빼지 마세요. 다시 받으려면 앱이나 화면으로 돌아올 때 같은 ref로 `loadAd()`를 다시 호출하고, `onNativeAdLoaded`에서 `showAd()`를 호출하세요(「3. 템플릿 네이티브 광고」의 기본 구현 샘플코드 참고).
+* 콜백 안에서 바로 `loadAd()`를 호출하면 광고가 없는 동안 요청이 반복될 수 있으니 피하세요.
+* 실패했을 때 화면은 플랫폼마다 다릅니다. 영역을 숨길지는 아래 기준으로 판단하세요(예제의 `showNative`).
 
-#### onShowFailed  후처리 가이드
+| 상황 | Android | iOS (커스텀) |
+| --- | --- | --- |
+| 첫 로드 실패 | 광고 없음 → 영역 숨김 | 광고 없음 → 영역 숨김 |
+| 띄운 뒤 자동 갱신 실패 | 띄워 둔 광고가 그대로 보임 → 영역 유지 | 광고가 남지 않음 → 영역 숨김 |
+| 같은 ref로 다시 로드 | 이전 광고를 지우고 새로 받음 → `showAd()` 뒤에 보임 | 이전 광고를 지우고 새로 받음 → `showAd()` 뒤에 보임 |
 
-* `onShowFailed` 는 로깅 · 지표 수집 용도로만 사용하시길 권장합니다.
-* 광고 표시 실패 시 `onShowFailed`가 콜백됩니다. **`showAd()` 를 호출했으나 표시할 광고가 준비되지 않은 경우에도 발생합니다.**
-* 표시할 광고가 준비되지 않은 상태에서 `showAd()` 를 호출하면 **`onShowFailed` 가 발생합니다.**
+#### onNativeAdShowFailed 후처리 가이드
+
+* `onNativeAdShowFailed` 는 로깅 · 지표 수집 용도로만 사용하시길 권장합니다.
+* 광고 표시 실패 시 `onNativeAdShowFailed`가 콜백됩니다. **`showAd()` 를 호출했으나 표시할 광고가 준비되지 않은 경우에도 발생합니다.**
+* 표시할 광고가 준비되지 않은 상태에서 `showAd()` 를 호출하면 **`onNativeAdShowFailed` 가 발생합니다.**
 
 #### 테스트 <a href="#id-7__567" id="id-7__567"></a>
 
