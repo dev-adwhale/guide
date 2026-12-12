@@ -355,6 +355,7 @@ func interstitial(_ ad: AdWhaleMediationInterstitialAd,
 **`didFailToShowWithError` 후처리**
 
 * 노출할 광고가 준비되지 않은 상태에서 `show(from:)` 을 호출해도 이 콜백이 발생합니다.
+* 다른 화면(시트·팝업 등)을 띄우고 있는 ViewController 로 노출하면 광고 네트워크가 화면을 띄우지 못해 이 콜백이 발생합니다. 광고 네트워크 단계에서 노출에 실패한 광고는 다시 노출할 수 없으므로 `loadAd()` 로 새로 로드한 뒤 노출해 주세요.
 * 사용자가 버튼을 누른 직후 아무 반응이 없으면 "버튼이 먹지 않는" 것처럼 보이므로, 이 콜백에서 로딩 표시를 내리거나 다음 화면으로 넘기는 등의 후처리를 해 주세요.
 {% endhint %}
 

@@ -13,14 +13,14 @@
        https://github.com/adwhale-sdk/adwhale-sdk-ios
        ```
 3. **Dependency Rule** 을 'Up to Next Major Version' 으로 두고 **Add Package** 를 누릅니다.
-4. 사용할 AdWhale Swift 패키지의 버전을 선택합니다. (최신 SDK 버전: 1.1.0)
+4. 사용할 AdWhale Swift 패키지의 버전을 선택합니다. (최신 SDK 버전: 1.1.1)
 {% endhint %}
 
 ### Package.swift 로 추가
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/adwhale-sdk/adwhale-sdk-ios.git", from: "1.1.0")
+    .package(url: "https://github.com/adwhale-sdk/adwhale-sdk-ios.git", from: "1.1.1")
 ],
 targets: [
     .target(
@@ -112,4 +112,4 @@ AdWhale LevelPlay 어댑터는 `LevelPlay 9.6.1` 기준으로 빌드되어 있�
 파트너 어댑터는 LevelPlay SDK 를 정확한 버전으로 고정하므로, 표와 다른 버전을 쓰면 패키지 해석 단계에서 충돌해 **빌드가 되지 않습니다.**
 {% endhint %}
 
-### 최신 SDK Version : 1.1.0
+### 최신 SDK Version : 1.1.1
