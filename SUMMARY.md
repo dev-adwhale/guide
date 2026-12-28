@@ -60,6 +60,7 @@
     * [4.5 보상형](ios/sdk/ads/reward.md)
     * [4.6 네이티브](ios/sdk/ads/native.md)
     * [4.7 팝업](ios/sdk/ads/popup.md)
+    * [4.8 오퍼월](ios/sdk/ads/offerwall.md)
   * [5. Sample Project](ios/sdk/sample-project.md)
   * [6. Changelog](ios/sdk/changelog.md)
 * [SDK 연동 가이드(Legacy)](ios/sdk-legacy/README.md)
