@@ -1382,7 +1382,7 @@ class MainActivity : AppCompatActivity() {
 | 연동 오류 | `200` | `placementUid is required.` / `ADWHALE_AD_SIZE is required.` | 광고 없음 | 시작 안 함 | 설정 확인 |
 | 첫 로드에서 광고를 채우지 못함 | `300` | `No ad mediation network found.` + 실패 원인 | 광고 없음 | 시작 안 함 | 영역을 숨겨도 됩니다. 다시 시도하려면 적절한 시점에 `loadAd()` |
 | 갱신 중 광고를 채우지 못함 | `300` | `No ad mediation network found. Previous ad is still showing.` + 실패 원인 | **이전 광고 유지** | **멈춤** | 영역을 그대로 두세요. 재개하려면 적절한 시점에 `loadAd()` |
-| 광고 설정을 받지 못함 | `300` | `Failed to parse Mediation Ad Config Info.`로 시작 | 첫 로드면 광고 없음, 노출 중이면 이전 광고 유지 | 노출 중이면 계속 | `onAdLoaded`를 받은 적이 있으면 영역을 그대로 두세요 |
+| 광고 설정을 받지 못함 | `300` | `Failed to load Mediation Ad Config Info.`(통신·서버 오류) 또는 `Failed to parse Mediation Ad Config Info.`(응답 내용 오류)로 시작 | 첫 로드면 광고 없음, 노출 중이면 이전 광고 유지 | 노출 중이면 계속 | `onAdLoaded`를 받은 적이 있으면 영역을 그대로 두세요 |
 | SDK 내부 오류 | `300` | `internal exception occurred.` + 원인 | 첫 로드면 광고 없음, 노출 중이면 이전 광고 유지 | 상황에 따라 다름 | `onAdLoaded`를 받은 적이 있으면 영역을 그대로 두세요. 다시 시도하려면 적절한 시점에 `loadAd()` |
 
 {% hint style="info" %}
