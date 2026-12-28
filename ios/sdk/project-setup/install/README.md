@@ -16,6 +16,16 @@
 4. 사용할 AdWhale Swift 패키지의 버전을 선택합니다. (최신 SDK 버전: 2.7.13)
 {% endhint %}
 
+{% hint style="warning" %}
+**1.x 버전을 쓰다가 2.7.13 이상으로 올리는 경우 Dependency Rule 의 시작 버전을 바꿔야 합니다.**
+
+SDK 2.7.13 부터 iOS SDK 버전 번호를 Android SDK 와 맞춰, 1.1.1 다음 버전이 2.7.13 입니다. 'Up to Next Major Version' 은 같은 메이저 버전(1.x) 안에서만 올라가므로, 1.x 에서 시작한 규칙으로는 패키지를 업데이트해도 2.7.13 을 받지 못합니다.
+
+* Xcode: 프로젝트 설정의 **Package Dependencies** 에서 `adwhale-sdk-ios` 를 더블 클릭해 시작 버전을 2.7.13 으로 바꿉니다.
+* Package.swift: `from: "1.x.x"` 를 `from: "2.7.13"` 으로 바꿉니다.
+* 'Exact Version' 이나 'Up to Next Minor Version' 으로 고정한 경우에도 2.7.13 으로 바꿔 주세요.
+{% endhint %}
+
 ### Package.swift 로 추가
 
 ```swift
