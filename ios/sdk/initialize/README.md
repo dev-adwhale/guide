@@ -24,7 +24,7 @@
 
 사용할 광고 네트워크의 어댑터를 코드에서 등록합니다.
 
-<table><thead><tr><th width="121.49609375">광고 네트워크</th><th>모듈 (import)</th><th>등록 클래스</th></tr></thead><tbody><tr><td>AdMob</td><td><code>AdWhaleAdMobAdapter</code></td><td><code>AdWhaleAdMobAdapterRegistrar</code></td></tr><tr><td>Cauly</td><td><code>AdWhaleCaulyAdapter</code></td><td><code>AdWhaleCaulyAdapterRegistrar</code></td></tr><tr><td>AdFit</td><td><code>AdWhaleAdFitAdapter</code></td><td><code>AdWhaleAdFitAdapterRegistrar</code></td></tr><tr><td>Admize</td><td><code>AdWhaleAdmizeAdapter</code></td><td><code>AdWhaleAdmizeAdapterRegistrar</code></td></tr><tr><td>LevelPlay</td><td><code>AdWhaleLevelPlayAdapter</code></td><td><code>AdWhaleLevelPlayAdapterRegistrar</code></td></tr></tbody></table>
+<table><thead><tr><th width="121.49609375">광고 네트워크</th><th>모듈 (import)</th><th>등록 클래스</th></tr></thead><tbody><tr><td>AdMob</td><td><code>AdWhaleAdMobAdapter</code></td><td><code>AdWhaleAdMobAdapterRegistrar</code></td></tr><tr><td>Cauly</td><td><code>AdWhaleCaulyAdapter</code></td><td><code>AdWhaleCaulyAdapterRegistrar</code></td></tr><tr><td>AdFit</td><td><code>AdWhaleAdFitAdapter</code></td><td><code>AdWhaleAdFitAdapterRegistrar</code></td></tr><tr><td>Admize</td><td><code>AdWhaleAdmizeAdapter</code></td><td><code>AdWhaleAdmizeAdapterRegistrar</code></td></tr><tr><td>LevelPlay</td><td><code>AdWhaleLevelPlayAdapter</code></td><td><code>AdWhaleLevelPlayAdapterRegistrar</code></td></tr><tr><td>PointClick (오퍼월)</td><td><code>AdWhalePointClickAdapter</code></td><td><code>AdWhalePointClickAdapterRegistrar</code></td></tr></tbody></table>
 
 {% tabs %}
 {% tab title="Swift" %}

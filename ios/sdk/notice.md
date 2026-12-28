@@ -11,6 +11,20 @@
 
 ### 공지사항 (필독)
 
+#### 2026/12/28
+
+**SDK 2.7.13 업데이트: 오퍼월 추가 및 광고 로드 실패 메시지 보강**
+
+AdWhale iOS SDK 2.7.13에서 오퍼월 광고 형식을 추가하고, 광고 로드·노출 실패 메시지에 원인을 더 자세히 담았습니다. 업데이트할 때 아래 내용을 확인해 주세요.
+
+* 코어(`AdWhaleSDK`)와 어댑터를 같은 2.7.13 패키지 버전으로 함께 올려 주세요([2.1 SDK 설치](project-setup/install/)).
+* 이번 버전부터 iOS SDK 버전 번호를 Android SDK와 맞춰, 1.1.1 다음 버전이 2.7.13입니다. Swift Package Manager의 **Dependency Rule**을 'Up to Next Major Version'으로 두고 1.x 버전에서 시작하셨다면 패키지를 업데이트해도 2.7.13을 받지 못합니다. 시작 버전을 2.7.13으로 바꿔 주세요(`Package.swift`는 `from: "2.7.13"`).
+* 오퍼월을 쓰려면 PointClick 어댑터를 추가하고 등록해야 합니다. 자세한 내용은 [4.8 오퍼월](ads/offerwall.md) 페이지를 참고하세요. 오퍼월을 쓰지 않으면 추가하지 않아도 됩니다.
+* 기존 광고 형식은 매체 코드 변경이 필요 없습니다. 최소 iOS 버전(15.0 이상)은 그대로이고, **Xcode는 26.6 이상**이 필요합니다(이전 26.0 이상). Xcode 26.6은 macOS 26.2 이상에서 실행됩니다. 자세한 내용은 [1. 요구사항 및 사용권한](requirements.md)을 참고하세요.
+* 배너·프리로드 배너·네이티브의 갱신 실패 메시지가 `All banner mediations failed. Previous ad is still showing.`으로 바뀌고, 실패 원인이 그 뒤에 붙습니다. 메시지에 `Previous ad is still showing.`이 들어 있는지로 판단하는 코드는 그대로 동작합니다. 결과 판단은 메시지 문자열이 아니라 코드(`300`)로 해 주세요.
+
+자세한 변경 내용은 [6. Changelog](changelog.md)를 참고하세요.
+
 #### 2026/11/17
 
 **신규 iOS SDK 1.1.0 출시 및 기존 SDK 전환 안내**

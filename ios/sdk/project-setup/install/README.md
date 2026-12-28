@@ -13,14 +13,24 @@
        https://github.com/adwhale-sdk/adwhale-sdk-ios
        ```
 3. **Dependency Rule** 을 'Up to Next Major Version' 으로 두고 **Add Package** 를 누릅니다.
-4. 사용할 AdWhale Swift 패키지의 버전을 선택합니다. (최신 SDK 버전: 1.1.1)
+4. 사용할 AdWhale Swift 패키지의 버전을 선택합니다. (최신 SDK 버전: 2.7.13)
+{% endhint %}
+
+{% hint style="warning" %}
+**1.x 버전을 쓰다가 2.7.13 이상으로 올리는 경우 Dependency Rule 의 시작 버전을 바꿔야 합니다.**
+
+SDK 2.7.13 부터 iOS SDK 버전 번호를 Android SDK 와 맞춰, 1.1.1 다음 버전이 2.7.13 입니다. 'Up to Next Major Version' 은 같은 메이저 버전(1.x) 안에서만 올라가므로, 1.x 에서 시작한 규칙으로는 패키지를 업데이트해도 2.7.13 을 받지 못합니다.
+
+* Xcode: 프로젝트 설정의 **Package Dependencies** 에서 `adwhale-sdk-ios` 를 더블 클릭해 시작 버전을 2.7.13 으로 바꿉니다.
+* Package.swift: `from: "1.x.x"` 를 `from: "2.7.13"` 으로 바꿉니다.
+* 'Exact Version' 이나 'Up to Next Minor Version' 으로 고정한 경우에도 2.7.13 으로 바꿔 주세요.
 {% endhint %}
 
 ### Package.swift 로 추가
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/adwhale-sdk/adwhale-sdk-ios.git", from: "1.1.1")
+    .package(url: "https://github.com/adwhale-sdk/adwhale-sdk-ios.git", from: "2.7.13")
 ],
 targets: [
     .target(
@@ -32,16 +42,23 @@ targets: [
             .product(name: "AdWhaleAdFitAdapter", package: "adwhale-sdk-ios"),
             .product(name: "AdWhaleAdmizeAdapter", package: "adwhale-sdk-ios"),
             .product(name: "AdWhaleLevelPlayAdapter", package: "adwhale-sdk-ios"),
+            .product(name: "AdWhalePointClickAdapter", package: "adwhale-sdk-ios"),   // 오퍼월을 쓸 때만
         ]
     )
 ]
 ```
 
 {% hint style="info" %}
-**파트너 SDK(GoogleMobileAds / CaulySDK / AdFitSDK / AdmizeSdk / LevelPlay)는 SDK 패키지가 의존성으로 선언하고 있어 SPM 이 자동으로 함께 가져옵니다.**
+**파트너 SDK(GoogleMobileAds / CaulySDK / AdFitSDK / AdmizeSdk / LevelPlay / PointClickSdk)는 SDK 패키지가 의존성으로 선언하고 있어 SPM 이 자동으로 함께 가져옵니다.**
 
 따라서 앱에서 별도로 추가할 필요가 없습니다. \
 어댑터 바이너리에 파트너 SDK 가 포함되어 있는 것은 아니며, 버전은 SDK 패키지가 고정합니다.
+{% endhint %}
+
+{% hint style="info" %}
+**오퍼월(`AdWhalePointClickAdapter`)은 오퍼월을 쓸 때만 추가하세요.**
+
+PointClick SDK 는 Swift Package Manager 로만 제공되므로 오퍼월은 CocoaPods 로 쓸 수 없습니다. 연동 방법은 [4.8 오퍼월](../../ads/offerwall.md) 페이지를 참고하세요.
 {% endhint %}
 
 {% hint style="warning" %}
@@ -112,4 +129,4 @@ AdWhale LevelPlay 어댑터는 `LevelPlay 9.6.1` 기준으로 빌드되어 있�
 파트너 어댑터는 LevelPlay SDK 를 정확한 버전으로 고정하므로, 표와 다른 버전을 쓰면 패키지 해석 단계에서 충돌해 **빌드가 되지 않습니다.**
 {% endhint %}
 
-### 최신 SDK Version : 1.1.1
+### 최신 SDK Version : 2.7.13
