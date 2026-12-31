@@ -17,7 +17,8 @@
 {% hint style="info" %}
 * EEA 사용자 동의는 Google AdMob의 User Messaging Platform(UMP SDK)를 통해 처리됩니다.
 * UMP SDK 를 사용하지 않는 광고 네트워크를 운영하는 경우 별도의 인터페이스(setGdpr)를 제공합니다.
-  * 예: Cauly, LevelPlay 등
+  * 예: Cauly 등
+  * 자체적으로 GDPR 선택창을 사용하실 경우에만 호출하며, 사용자가 실제로 선택한 값을 전달합니다.
 {% endhint %}
 
 ### 필수 설정 사항(중요)
@@ -104,22 +105,28 @@ BOOL hasConsent = [AdWhaleMediationAds gdprConsent];
 | .unknown     | 0 | 아직 확인되지 않음     |
 | .required    | 1 | 동의가 필요한 지역     |
 | .notRequired | 2 | 동의가 필요하지 않은 지역 |
-| .obtained    | 3 | 동의를 받음         |
+| .obtained    | 3 | 답을 받음(거부해도 이 값) |
+
+맞춤 광고 동의 여부는 `gdprConsent` 로 확인합니다.
 
 ### 수동 동의 설정(non-UMP 네트워크)
 
-UMP SDK 를 사용하지 않는 광고 네트워크를 운영하는 경우 별도의 인터페이스(setGdpr)를 제공합니다.
+UMP SDK 를 사용하지 않는 광고 네트워크를 운영하는 경우 별도의 인터페이스(setGdpr)를 제공합니다. 자체적으로 GDPR 선택창을 사용하실 경우에만 호출하며, 사용자가 실제로 선택한 값을 전달합니다.
 
 {% tabs %}
 {% tab title="Swift" %}
 ```swift
-AdWhaleMediationAds.setGdpr(true)
+// 앱의 자체 동의 창을 사용하는 경우에만 호출합니다(Google UMP 동의 창을 사용하면 호출하지 않습니다).
+// hasConsent: 사용자가 자체 동의 창에서 실제로 선택한 값
+AdWhaleMediationAds.setGdpr(hasConsent)
 ```
 {% endtab %}
 
 {% tab title="Objective-C" %}
 ```objective-c
-[AdWhaleMediationAds setGdpr:YES];
+// 앱의 자체 동의 창을 사용하는 경우에만 호출합니다(Google UMP 동의 창을 사용하면 호출하지 않습니다).
+// hasConsent: 사용자가 자체 동의 창에서 실제로 선택한 값
+[AdWhaleMediationAds setGdpr:hasConsent];
 ```
 {% endtab %}
 {% endtabs %}
